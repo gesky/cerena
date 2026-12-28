@@ -32,6 +32,7 @@
       <a href="#momentos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10" rx="2.5"/><rect x="16" y="3" width="5" height="10" rx="2"/><rect x="3" y="16" width="5" height="5" rx="2"/><rect x="11" y="16" width="10" height="5" rx="2"/></svg>Momentos</a>
       <a href="#carrossel"><svg viewBox="0 0 24 24"><rect x="4" y="2.500" width="16" height="19" rx="2"/><rect x="7" y="5.500" width="10" height="9.500"/></svg>Carrossel</a>
       <a href="#quadro"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="2"/><rect x="10" y="3" width="5" height="12" rx="2"/><rect x="17" y="3" width="4" height="15" rx="1.800"/></svg>Quadro</a>
+      <a href="#formularios"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>Formulários<b class="selo-novas" hidden></b></a>
     </nav>
     <div class="barra-pe"><a href="../index.html" target="_blank">Ver o site</a><button type="button" class="texto sair">Sair</button></div>
   </header>
@@ -46,6 +47,11 @@
     <section class="aba" id="aba-carrossel" hidden><div class="cab"><div><h1>Carrossel</h1><p>As três fotos que passam dentro do porta polaroid, no topo do site.</p></div></div><ol id="car-lista"></ol></section>
 
     <section class="aba" id="aba-quadro" hidden><div class="cab"><h1>Quadro</h1><div class="q-ferramentas"><input type="search" id="q-busca" placeholder="Buscar cartão" aria-label="Buscar cartão"><button type="button" class="bt leve" id="q-etiquetas">Etiquetas</button><button type="button" class="bt leve" id="q-arquivo">Arquivados</button></div></div><div class="filtros ets-filtro" id="q-ets" role="group" aria-label="Filtrar por etiqueta"></div><div id="quadro"></div></section>
+
+    <section class="aba" id="aba-formularios" hidden><div class="cab"><div><h1>Formulários</h1><p>Crie perguntas, compartilhe o link e leia tudo aqui.</p></div><button class="bt" id="fm-novo" type="button">Novo formulário</button></div>
+      <div class="filtros" id="fm-vistas" role="group" aria-label="Mostrar"><button type="button" data-v="forms">Meus formulários</button><button type="button" data-v="resps">Respostas</button></div>
+      <ul id="fm-forms"></ul>
+      <div id="fm-resps" hidden><div class="re-barra"><select id="re-form" aria-label="Formulário"></select><input type="search" id="re-busca" placeholder="Buscar nas respostas" aria-label="Buscar nas respostas"><button type="button" class="bt leve" id="re-modo">Ver resumo</button><button type="button" class="bt leve" id="re-csv">Baixar planilha</button></div><ul id="re-lista"></ul><div id="re-resumo" hidden></div></div></section>
   </main>
 </div>
 
@@ -98,6 +104,15 @@
 <dialog id="lista-janela" class="janela" aria-label="Lista"><form id="lista-form"><header><h2>Lista</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><label>Nome<input id="l-nome" maxlength="40"></label><div class="linha-bt"><button type="button" class="bt leve" id="l-antes">Mover para a esquerda</button><button type="button" class="bt leve" id="l-depois">Mover para a direita</button><button type="button" class="bt leve" id="l-arquivar">Arquivar os cartões</button><button type="button" class="bt perigo" id="l-excluir">Excluir lista</button></div></div><footer><button type="submit" class="bt">Salvar nome</button></footer></form></dialog>
 <dialog id="q-arq-janela" class="janela" aria-label="Cartões arquivados"><header><h2>Cartões arquivados</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><ul id="arq-lista"></ul></div></dialog>
 <dialog id="et-janela" class="janela" aria-label="Etiquetas"><form id="et-form"><header><h2>Etiquetas</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><ul id="et-lista"></ul><button type="button" class="texto" id="et-mais">Criar etiqueta</button></div><footer><button type="submit" class="bt">Salvar etiquetas</button></footer></form></dialog>
+<dialog id="fm-escolhe" class="janela" aria-label="Novo formulário"><header><h2>Por onde começar?</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><ul id="fm-modelos"></ul></div></dialog>
+<dialog id="fm-janela" class="janela grande" aria-labelledby="fm-nome" data-fora="nao"><form id="fm-form" novalidate><header><h2 id="fm-nome"></h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header>
+  <div class="janela-corpo rola-y"><fieldset><label>Título<input name="titulo" maxlength="90"></label><label>Apresentação<textarea name="descricao" rows="3" maxlength="800"></textarea></label></fieldset>
+  <fieldset><legend>Perguntas</legend><ol id="fm-campos"></ol><button type="button" class="bt leve" id="fm-mais">Adicionar pergunta</button></fieldset>
+  <fieldset><legend>Publicação</legend><label>Mensagem depois de enviar<textarea name="mensagem" rows="2" maxlength="300" placeholder="Recebi suas respostas. Obrigada!"></textarea></label><label>Ilustração<select name="arte"><option value="autorais">Peças autorais</option><option value="encomendas">Encomendas</option><option value="oficinas">Oficinas</option><option value="clube">Clube</option><option value="aulas">Aulas</option></select></label>
+  <label class="liga"><input type="checkbox" name="emLinks"><span>Mostrar na página de links<small>Vira um botão em /links enquanto estiver aberto.</small></span></label><div class="duas" id="fm-link" hidden><label>Texto do botão<input name="linkTitulo" maxlength="50"></label><label>Frase menor (opcional)<input name="linkTexto" maxlength="60"></label></div>
+  <label>Situação<select name="status"><option value="rascunho">Rascunho, só você vê</option><option value="publicado">Aberto para respostas</option><option value="encerrado">Encerrado</option></select></label></fieldset><p class="erro" id="fm-erros" role="alert"></p></div>
+  <footer><button type="button" class="bt leve" id="fm-previa">Ver prévia</button><button type="submit" class="bt" id="fm-salvar">Salvar formulário</button></footer></form></dialog>
+<dialog id="re-janela" class="janela" aria-labelledby="re-quem"><header><div><h2 id="re-quem"></h2><small id="re-quando"></small></div><button type="button" class="x" autofocus data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><div class="linha-bt"><a class="bt" id="re-wa" target="_blank" rel="noopener">Chamar no WhatsApp</a><a class="bt" id="re-mail">Enviar e-mail</a><button type="button" class="bt leve" id="re-cartao">Levar para o Quadro</button></div><dl id="re-dados"></dl><label>Sua anotação<textarea id="re-nota" rows="2" placeholder="Só você vê"></textarea></label><div class="linha-bt"><button type="button" class="bt leve" id="re-naolida">Marcar como não lida</button><button type="button" class="bt perigo" id="re-excluir">Excluir</button></div></div></dialog>
 <dialog id="confirma" class="janela pequena" aria-label="Confirmar"><div class="janela-corpo"><h2></h2><p></p></div><footer><button type="button" class="bt leve nao">Cancelar</button><button type="button" class="bt sim"></button></footer></dialog>
 <div id="aviso" class="aviso" role="status"></div>
 
@@ -106,10 +121,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/modelos.js"></script>
 <script src="js/banco.js"></script>
 <script src="js/painel.js"></script>
 <script src="js/encontros.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/quadro.js"></script>
+<script src="js/formularios.js"></script>
 </body>
 </html>

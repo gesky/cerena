@@ -41,6 +41,18 @@
   window.CerenaConteudo = {
     async encontros() { const l = await colecao('encontros', ['status', 'publicado']); if (l) CERENA.encontros = l.map(e => ({ ...e, vagas: typeof e.vagas === 'number' ? e.vagas : null, descricao: e.descricao || [], inclui: e.inclui || [] })).filter(e => e.datas?.length && e.opcoes?.length); return CERENA.encontros; },
     async mural() { const l = await colecao('mural'); return l ? porOrdem(l) : CERENA.mural; },
+    async formularios() { return porOrdem(await colecao('formularios', ['status', 'publicado']) || []); },
+    async formulario(id) {
+      if (!ligado) return (local('formularios') || {})[id] || null;
+      try { const d = await pede('/formularios/' + encodeURIComponent(id)); return d ? { id, ...campos(d.fields) } : null; } catch (e) { if (e.message === 'HTTP 403') return null; throw e; }
+    },
+    /* o id é sorteado antes do envio: tentar de novo não grava duas vezes */
+    async enviar(id, form, dados) {
+      const t = JSON.stringify(dados);
+      if (!ligado) { const l = local('respostas') || {}; l[id] = { form, dados: t, lida: false, enviado: Date.now() }; localStorage.setItem('cerena-teste:respostas', JSON.stringify(l)); return; }
+      try { await pede(':commit', { writes: [{ update: { name: `projects/${F.projectId}/databases/(default)/documents/respostas/${id}`, fields: { form: { stringValue: form }, dados: { stringValue: t }, lida: { booleanValue: false } } }, updateTransforms: [{ fieldPath: 'enviado', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }); }
+      catch (e) { if (e.message !== 'HTTP 409') throw e; }
+    },
     async carrossel() { const l = await colecao('carrossel'); return l && l.length ? porOrdem(l).map(x => x.foto).filter(Boolean) : null; }
   };
 })();

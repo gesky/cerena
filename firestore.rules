@@ -19,6 +19,25 @@ service cloud.firestore {
     match /carrossel/{id} { allow read: if true; }
     match /site/{id}      { allow read: if true; }
 
+    // Formulários: o público abre os publicados e vê o aviso dos encerrados
+    match /formularios/{id} {
+      allow get: if resource.data.status != 'rascunho';
+      allow list: if resource.data.status == 'publicado';
+    }
+
+    // Respostas: qualquer pessoa envia, só a Amanda lê
+    match /respostas/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['form', 'dados', 'enviado', 'lida'])
+        && request.resource.data.form is string
+        && request.resource.data.form.matches('^[a-z0-9-]{1,80}$')
+        && request.resource.data.dados is string
+        && request.resource.data.dados.size() > 2
+        && request.resource.data.dados.size() <= 30000
+        && request.resource.data.lida == false
+        && request.resource.data.enviado == request.time
+        && get(/databases/$(database)/documents/formularios/$(request.resource.data.form)).data.status == 'publicado';
+    }
+
     // O quadro de afazeres não aparece aqui: só a Amanda vê.
   }
 }

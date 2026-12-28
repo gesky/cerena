@@ -30,6 +30,9 @@
   const capa = () => { $('#c-capa').innerHTML = atual.foto ? `<img src="${esc(src(atual.foto))}" alt="Foto do cartão">` : ''; $('#c-tira').hidden = !atual.foto; $('#c-foto-t').textContent = atual.foto ? 'Trocar foto' : 'Colocar foto'; };
   const pintaArquivo = () => { const a = cartoes.filter(c => c.arquivado); $('#arq-lista').innerHTML = a.map(c => `<li data-id="${c.id}"><p>${esc(c.titulo)}</p><button type="button" class="bt leve" data-volta>Restaurar</button><button type="button" class="bt perigo" data-apaga>Excluir</button></li>`).join('') || '<li class="vazio">Nenhum cartão arquivado.</li>'; };
 
+  /* usado pela aba Formulários: resposta vira afazer */
+  P.novoCartao = async (titulo, descricao) => { const l = listas[0]; if (!l) throw new Error('Crie uma lista no Quadro antes.'); await Banco.salvar('quadro_cartoes', null, { titulo, descricao, lista: l.id, ordem: fimDa(l.id), criado: Date.now(), etiquetas: [], checklist: [] }); return l.nome; };
+
   P.abas.quadro = { iniciar() {
     const q = $('#quadro');
     P.ouvir('quadro_ajustes', l => { etiquetas = l.find(x => x.id === 'etiquetas')?.itens || []; pinta(); });

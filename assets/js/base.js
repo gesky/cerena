@@ -30,15 +30,16 @@
   $$('[data-empresa]').forEach(e => { const k = e.dataset.empresa, v = C.empresa[k]; if (v) e.textContent = v; else { e.textContent = `[preencher ${falta[k]}]`; e.className = 'falta'; } });
   $$('[data-ano]').forEach(e => e.textContent = new Date().getFullYear());
   /* ---------- menu ---------- */
-  const topo = $('.topo'), menu = $('.menu-botao'), painel = $('#painel');
+  if ($('.topo')) { const topo = $('.topo'), menu = $('.menu-botao'), painel = $('#painel');
   const rola = () => topo.classList.toggle('rolou', scrollY > 60); addEventListener('scroll', rola, { passive: true }); rola();
   const abre = v => { topo.classList.toggle('menu-aberto', v); menu.setAttribute('aria-expanded', v); $('span', menu).textContent = v ? 'Fechar' : 'Menu'; };
   menu.onclick = () => abre(!topo.classList.contains('menu-aberto'));
   document.addEventListener('click', e => { if (!topo.classList.contains('menu-aberto')) return; if (e.target.closest('.topo a') || !e.target.closest('.menu-botao, .painel')) abre(false); });
   topo.addEventListener('focusout', e => { if (e.relatedTarget && !topo.contains(e.relatedTarget)) abre(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && topo.classList.contains('menu-aberto')) { abre(false); menu.focus(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && topo.classList.contains('menu-aberto')) { abre(false); menu.focus(); } });  }
 
   /* ---------- pop-up da política de cancelamento ---------- */
+  if (!$('#politica')) return;
   const pol = $('#politica'), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fecha = () => { if (quieto) return pol.close(); pol.animate([{ opacity: 1 }, { opacity: 0, translate: '0 20px' }], { duration: 200, easing: 'ease-in' }).onfinish = () => pol.close(); };
   document.addEventListener('click', e => { if (e.target.closest('[data-politica]')) { e.preventDefault(); if (!pol.open) { pol.showModal(); $('.janela-texto', pol).scrollTop = 0; } } else if (e.target === pol || e.target.closest('[data-fecha]')) fecha(); });

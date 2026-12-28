@@ -2,7 +2,7 @@
    Sem configuração, funciona em modo de teste, guardando apenas neste navegador. */
 (() => {
   const F = window.CERENA_FIREBASE || {}, nuvem = !!(F.apiKey && F.projectId);
-  const PUBLICAS = ['encontros', 'mural', 'carrossel'];
+  const PUBLICAS = ['encontros', 'mural', 'carrossel', 'formularios'];
   const novoId = () => [...crypto.getRandomValues(new Uint8Array(15))].map(n => 'abcdefghijklmnopqrstuvwxyz0123456789'[n % 36]).join('');
   /* toda mudança pública avisa o site de que há versão nova */
   const comAviso = ops => { const v = {}; ops.forEach(o => { if (PUBLICAS.includes(o.col)) v['v_' + o.col] = Date.now(); }); return Object.keys(v).length ? [...ops, { col: 'site', id: 'estado', dados: v }] : ops; };
@@ -60,14 +60,15 @@
     /* primeira vez: copia para o painel o que já está no site, para nada sumir */
     async preparar() {
       await B.pegar('quadro_ajustes', 'etiquetas'); /* só a Amanda consegue ler: confirma a permissão */
-      const e = await B.pegar('site', 'estado'); if (e && e.ativo) return false;
-      const C = window.CERENA, ops = [];
+      const e = await B.pegar('site', 'estado'); const forms = () => Modelos.iniciais().map(({ id, ...d }, i) => ({ col: 'formularios', id, dados: { ...d, status: 'publicado', ordem: (i + 1) * 1000, criado: Date.now() } }));
+      if (e && e.ativo) { if (!e.formularios) await this.lote([...forms(), { col: 'site', id: 'estado', dados: { formularios: true } }]); return false; }
+      const C = window.CERENA, ops = forms();
       C.encontros.forEach(({ id, ...d }) => ops.push({ col: 'encontros', id, dados: { ...d, vagas: d.vagas ?? null, status: 'publicado', criado: Date.now() } }));
       C.mural.filter(m => m.foto).forEach((m, i) => ops.push({ col: 'mural', id: novoId(), dados: { foto: m.foto, legenda: m.legenda || '', tamanho: m.tamanho || '', ordem: (i + 1) * 1000 } }));
       C.carrossel.forEach((foto, i) => ops.push({ col: 'carrossel', id: 'foto' + (i + 1), dados: { foto, ordem: i + 1 } }));
       ['Para fazer', 'Fazendo', 'Secando', 'Pronto'].forEach((nome, i) => ops.push({ col: 'quadro_listas', id: novoId(), dados: { nome, ordem: (i + 1) * 1000 } }));
       ops.push({ col: 'quadro_ajustes', id: 'etiquetas', dados: { itens: [['Oficina', '#63adb0'], ['Peça autoral', '#d37f9b'], ['Encomenda', '#eacb80'], ['Compras', '#b9d17f'], ['Divulgação', '#c3a6d8'], ['Urgente', '#d9694f']].map(([nome, cor], i) => ({ id: 'e' + (i + 1), nome, cor })) } });
-      ops.push({ col: 'site', id: 'estado', dados: { ativo: true } });
+      ops.push({ col: 'site', id: 'estado', dados: { ativo: true, formularios: true } });
       await this.lote(ops); return true;
     }
   };

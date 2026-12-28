@@ -1,0 +1,47 @@
+/* ============ CERENA: animações ============ */
+@view-transition{navigation:auto}
+:root{--suave:cubic-bezier(.22,1,.36,1);--mola:cubic-bezier(.34,1.45,.64,1)}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:clip}
+
+@media(prefers-reduced-motion:no-preference){
+@keyframes sobe{from{opacity:0;translate:0 26px}}
+@keyframes linha{from{translate:0 112%}}
+@keyframes mancha{from{opacity:0;scale:.86}}
+@keyframes respira{from{rotate:-1.6deg}to{rotate:1.8deg}}
+@keyframes desenha{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes balanca{0%{rotate:-13deg;opacity:0}14%{opacity:1}30%{rotate:8deg}52%{rotate:-4.5deg}72%{rotate:2deg}88%{rotate:-.8deg}100%{rotate:0deg}}
+@keyframes anel{50%{border-radius:46% 54% 55% 45%/48% 45% 55% 52%;rotate:3deg}}
+@keyframes visor{from{opacity:0;translate:0 34px;scale:.95}}@keyframes fundo{from{opacity:0}}
+@keyframes estala{50%{scale:1.22}}
+
+/* topo do site */
+.linha{display:block;overflow:clip;padding:.04em .06em .16em;margin:-.04em -.06em -.16em}.linha>span{display:block;animation:linha 1.1s var(--suave) both .1s}.linha:nth-child(2)>span{animation-delay:.2s}
+.hero-texto>p{animation:sobe .9s var(--suave) both .42s}.hero .acoes{animation:sobe .9s var(--suave) both .54s}#dica,.tintas{animation:sobe .9s var(--suave) both 1s}
+.hero-mancha{animation:mancha 1.2s var(--suave) both,respira 11s ease-in-out .2s infinite alternate}
+.interna>:not(.reserva),.reserva>*{animation:sobe .8s var(--suave) both}.reserva>:nth-child(2){animation-delay:.1s}
+
+/* entradas ao rolar */
+.entra{opacity:0;transition:opacity .9s var(--suave) var(--d,0ms),translate 1s var(--suave) var(--d,0ms),scale 1s var(--suave) var(--d,0ms)!important}
+.sobe{translate:0 28px}.broto{scale:.9;translate:0 18px}.etq{translate:0 46px}.entra.visto{opacity:1;translate:0 0;scale:1}
+.palavra{display:inline-block;overflow:clip;padding:.05em .05em .2em;margin:-.05em -.05em -.2em}.palavra>span{display:inline-block;translate:0 115%;transition:translate 1s var(--suave)}.visto .palavra>span{translate:0 0}
+.cordao path{stroke-dasharray:1;animation:desenha 1.6s var(--suave) both .5s}.etq:not(.visto) .cordao path{animation:none;stroke-dashoffset:1}
+.retrato::after,.etiqueta-foto::after{animation:anel 13s ease-in-out infinite}
+.etiqueta-foto img{transition:border-radius .9s var(--suave)}.etiqueta-foto:hover img{border-radius:48% 52% 56% 44%/55% 46% 54% 45%}
+
+/* clube: o cordão corre e as plaquinhas balançam */
+.clube>.rabisco path{stroke-dasharray:1;stroke-dashoffset:1}.clube>.rabisco.visto path{animation:desenha 1.7s var(--suave) both .15s}
+.varal .corda.hor{clip-path:inset(-60% 130% -60% -60%);transition:clip-path 1.9s cubic-bezier(.5,0,.2,1)}.varal .corda.vert{clip-path:inset(-10% -20% 105% -20%);transition:clip-path 2s cubic-bezier(.5,0,.2,1)}
+.varal.visto .corda{clip-path:inset(-60% -60% -60% -60%)}
+.plaquinha{opacity:0}.visto .plaquinha{opacity:1;animation:balanca 2s ease-out both .25s}.visto .p2{animation-delay:.55s}.visto .p3{animation-delay:.85s}
+
+/* menu, visor, reserva */
+.menu-aberto .painel li{animation:sobe .5s var(--suave) both}.menu-aberto .painel li:nth-child(2){animation-delay:.04s}.menu-aberto .painel li:nth-child(3){animation-delay:.08s}.menu-aberto .painel li:nth-child(4){animation-delay:.12s}.menu-aberto .painel li:nth-child(5){animation-delay:.16s}
+@keyframes balao{from{opacity:0;scale:.5;rotate:-6deg}}@keyframes ponto{30%{translate:0 -5px}60%{translate:0 0}}@keyframes some{to{opacity:0;scale:.8}}
+.balao{animation:balao .55s var(--mola)}.balao.falou .balao-fala{animation:balao .5s var(--mola);transform-origin:0 100%}.balao.saindo{animation:some .26s ease-in both}.digitando i{animation:ponto 1s infinite}.digitando i:nth-child(2){animation-delay:.14s}.digitando i:nth-child(3){animation-delay:.28s}
+.janela[open]{animation:visor .5s var(--suave)}.janela[open]::backdrop{animation:fundo .35s}
+#visor[open]{animation:visor .5s var(--suave)}#visor[open]::backdrop{animation:fundo .35s}
+.etapa:not([hidden])>*{animation:sobe .7s var(--suave) both}.etapa>:nth-child(2){animation-delay:.06s!important}.etapa>:nth-child(n+3){animation-delay:.12s!important}
+.passos li::before{transition:background .4s}.passos [aria-current]::before,.passos .feito::before{animation:estala .5s var(--suave)}
+.erro:not(:empty){animation:sobe .35s var(--suave)}.opcoes span{transition:background .3s,box-shadow .3s,translate .4s var(--suave)!important}@media(hover:hover){.opcoes label:hover span{translate:0 -3px}}
+.botao{transition:background .3s,color .3s,translate .4s var(--suave),border-radius .5s var(--suave)!important}@media(hover:hover){.botao:hover{translate:0 -2px;border-radius:24px 32px 26px 30px/32px 26px 32px 24px}}
+}

@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Único usuário do painel. Cole aqui o UID da conta da Amanda
+    // (Firebase > Authentication > Users > coluna "User UID").
+    function amanda() {
+      return request.auth != null && request.auth.uid == 'COLE_O_UID_AQUI';
+    }
+
+    // A Amanda lê e altera tudo. Mais ninguém altera nada.
+    match /{tudo=**} {
+      allow read, write: if amanda();
+    }
+
+    // O que o site público pode ler
+    match /encontros/{id} { allow read: if resource.data.status == 'publicado'; }
+    match /mural/{id}     { allow read: if true; }
+    match /carrossel/{id} { allow read: if true; }
+    match /site/{id}      { allow read: if true; }
+
+    // O quadro de afazeres não aparece aqui: só a Amanda vê.
+  }
+}

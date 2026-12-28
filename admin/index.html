@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com; frame-src https://*.firebaseapp.com; base-uri 'self'; form-action 'self'">
+<title>Painel | Cerena Arte</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<main id="tela-carregando" class="centro"><p>Carregando</p></main>
+
+<main id="tela-login" class="centro" hidden><form id="form-login" class="cartao-login" novalidate>
+  <img src="../assets/img/logo-cerena.webp" alt="Cerena Arte" width="480" height="173">
+  <h1>Oi, Amanda</h1>
+  <div id="campos-login"><label>E-mail<input id="email" type="email" autocomplete="username"></label><label>Senha<input id="senha" type="password" autocomplete="current-password"></label></div>
+  <p id="nota-teste" hidden>O Firebase ainda não foi ligado. Dá para experimentar tudo, mas o que você mudar fica só neste navegador.</p>
+  <p id="erro-login" class="erro" role="alert"></p>
+  <button class="bt" id="entrar" type="submit">Entrar</button>
+  <button class="texto" id="esqueci" type="button">Esqueci minha senha</button>
+</form></main>
+
+<main id="tela-negado" class="centro" hidden><div class="cartao-login"><h1>Não consegui abrir o painel</h1><p id="negado-motivo"></p><button class="bt sair" type="button">Sair</button></div></main>
+
+<div id="tela-app" hidden>
+  <header class="barra">
+    <a class="marca" href="../index.html" target="_blank" aria-label="Abrir o site"><img src="../assets/img/logo-cerena.webp" alt="Cerena Arte" width="480" height="173"></a>
+    <nav class="menu" aria-label="Painel">
+      <a href="#encontros"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Encontros</a>
+      <a href="#momentos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10" rx="2.5"/><rect x="16" y="3" width="5" height="10" rx="2"/><rect x="3" y="16" width="5" height="5" rx="2"/><rect x="11" y="16" width="10" height="5" rx="2"/></svg>Momentos</a>
+      <a href="#carrossel"><svg viewBox="0 0 24 24"><rect x="4" y="2.500" width="16" height="19" rx="2"/><rect x="7" y="5.500" width="10" height="9.500"/></svg>Carrossel</a>
+      <a href="#quadro"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="2"/><rect x="10" y="3" width="5" height="12" rx="2"/><rect x="17" y="3" width="4" height="15" rx="1.800"/></svg>Quadro</a>
+    </nav>
+    <div class="barra-pe"><a href="../index.html" target="_blank">Ver o site</a><button type="button" class="texto sair">Sair</button></div>
+  </header>
+  <p class="faixa-teste">Modo de teste: nada é publicado, tudo fica só neste navegador.</p>
+
+  <main class="conteudo">
+    <div class="topo-cel"><img src="../assets/img/logo-cerena.webp" alt="Cerena Arte" width="480" height="173"><a href="../index.html" target="_blank">Ver o site</a><button type="button" class="texto sair">Sair</button></div>
+    <section class="aba" id="aba-encontros"><div class="cab"><div><h1>Encontros</h1><p>O próximo encontro publicado vira o destaque do site.</p></div><button class="bt" id="enc-novo" type="button">Novo encontro</button></div><div class="filtros" id="enc-filtros" role="group" aria-label="Mostrar"></div><ul id="enc-lista"></ul></section>
+
+    <section class="aba" id="aba-momentos" hidden><div class="cab"><div><h1>Momentos da Cerena</h1><p>Arraste para mudar a ordem. Toque em uma foto para editar. <span id="mu-conta"></span></p></div><label class="bt">Adicionar fotos<input type="file" id="mu-enviar" accept="image/*" multiple></label></div><ul id="mu-grade"></ul><p class="vazio" id="mu-vazio" hidden>Nenhuma foto ainda. Sem fotos, a seção não aparece no site.</p></section>
+
+    <section class="aba" id="aba-carrossel" hidden><div class="cab"><div><h1>Carrossel</h1><p>As três fotos que passam dentro do porta polaroid, no topo do site.</p></div></div><ol id="car-lista"></ol></section>
+
+    <section class="aba" id="aba-quadro" hidden><div class="cab"><h1>Quadro</h1><div class="q-ferramentas"><input type="search" id="q-busca" placeholder="Buscar cartão" aria-label="Buscar cartão"><button type="button" class="bt leve" id="q-etiquetas">Etiquetas</button><button type="button" class="bt leve" id="q-arquivo">Arquivados</button></div></div><div class="filtros ets-filtro" id="q-ets" role="group" aria-label="Filtrar por etiqueta"></div><div id="quadro"></div></section>
+  </main>
+</div>
+
+<dialog id="enc-janela" class="janela grande" aria-labelledby="enc-titulo" data-fora="nao"><form id="enc-form" novalidate>
+  <header><h2 id="enc-titulo">Novo encontro</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header>
+  <div class="janela-corpo">
+    <fieldset><legend>Sobre o encontro</legend>
+      <label>Nome<input name="titulo" maxlength="70" placeholder="Cerâmica Fria e Brunch"></label>
+      <label>Frase de apresentação<textarea name="chamada" rows="2" maxlength="180" placeholder="Aparece no destaque da página inicial"></textarea></label>
+      <label>Descrição<textarea name="descricao" rows="4" placeholder="Aparece na página do encontro. Cada linha vira um parágrafo."></textarea></label>
+      <label>O que está incluso<textarea name="inclui" rows="4" placeholder="Um item por linha"></textarea></label>
+      <label>Aviso importante (opcional)<textarea name="importante" rows="2" placeholder="Fica destacado antes da reserva"></textarea></label>
+    </fieldset>
+    <fieldset><legend>Quando e onde</legend>
+      <div class="rotulo">Datas<div id="f-datas"></div><button type="button" class="texto" data-mais-data>Adicionar outra data</button><small>Com mais de uma data, a pessoa confirma que pode ir em todas.</small></div>
+      <div class="duas"><label>Começa às<input type="time" name="inicio"></label><label>Termina às<input type="time" name="fim"></label></div>
+      <label>Local<input name="local" maxlength="60" placeholder="Full Coffee"></label><label>Endereço<input name="endereco" maxlength="140"></label>
+    </fieldset>
+    <fieldset><legend>Valores e vagas</legend>
+      <div id="f-opcoes"></div><button type="button" class="texto" data-mais-op>Adicionar outra opção</button>
+      <label class="liga"><input type="checkbox" name="controla"><span>Mostrar quantas vagas restam<small>Quando chegar a zero, o site mostra "Esgotado" e oferece a lista de espera.</small></span></label>
+      <label id="f-vagas" hidden>Vagas restantes<input type="number" name="vagas" min="0" max="200" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset><legend>Fotos</legend><div class="duas fotos"><div class="rotulo">Principal<div class="campo-foto" id="f-foto"></div></div><div class="rotulo">Segunda (opcional)<div class="campo-foto" id="f-foto2"></div></div></div></fieldset>
+    <label>Situação<select name="status"><option value="rascunho">Rascunho, só você vê</option><option value="publicado">Publicado no site</option><option value="arquivado">Arquivado</option></select></label>
+    <p class="erro" id="enc-erros" role="alert"></p>
+  </div>
+  <footer><button type="button" class="bt leve" data-fecha>Cancelar</button><button type="submit" class="bt" id="enc-salvar">Salvar encontro</button></footer>
+</form></dialog>
+
+<dialog id="mu-janela" class="janela" aria-label="Editar foto"><form id="mu-form"><header><h2>Editar foto</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header>
+  <div class="janela-corpo"><img class="previa" alt=""><label>Legenda<input id="mu-legenda" maxlength="80" placeholder="Aparece quando a foto é ampliada"></label>
+  <fieldset class="tams"><legend>Tamanho no mosaico</legend><label><input type="radio" name="mu-tam" value=""><i class="n"></i>Normal</label><label><input type="radio" name="mu-tam" value="g"><i class="g"></i>Grande</label><label><input type="radio" name="mu-tam" value="v"><i class="v"></i>Em pé</label><label><input type="radio" name="mu-tam" value="h"><i class="h"></i>Deitada</label></fieldset>
+  <div class="linha-bt"><button type="button" class="bt leve" id="mu-antes">Mover para antes</button><button type="button" class="bt leve" id="mu-depois">Mover para depois</button><label class="bt leve">Trocar foto<input type="file" id="mu-trocar" accept="image/*"></label><button type="button" class="bt perigo" id="mu-excluir">Excluir</button></div></div>
+  <footer><button type="submit" class="bt">Salvar</button></footer></form></dialog>
+
+<dialog id="recorte" class="janela" aria-label="Ajustar foto" data-fora="nao"><header><h2>Ajuste o enquadramento</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><canvas width="640" height="640" tabindex="0" aria-label="Arraste a foto para enquadrar"></canvas><label>Aproximar<input type="range" min="1" max="3" step="0.01" value="1"></label></div><footer><button type="button" class="bt leve" data-fecha>Cancelar</button><button type="button" class="bt usar">Usar foto</button></footer></dialog>
+
+<dialog id="cart-janela" class="janela grande" aria-label="Cartão"><header><textarea id="c-titulo" rows="1" maxlength="200" aria-label="Título do cartão"></textarea><button type="button" class="x" autofocus data-fecha aria-label="Fechar">×</button></header>
+  <div class="janela-corpo cart"><div>
+    <div id="c-capa"></div>
+    <label>Anotações<textarea id="c-desc" rows="3" placeholder="Medidas, cores, ideias"></textarea></label>
+    <div class="rotulo">Passo a passo <span id="c-conta"></span><div id="c-barra" class="progresso" hidden><i></i></div><ul id="c-check"></ul><form id="c-item"><input placeholder="Novo item" aria-label="Novo item" maxlength="160"><button class="bt leve" type="submit">Adicionar</button></form></div>
+  </div><div>
+    <label>Lista<select id="c-lista"></select></label><label>Prazo<input type="date" id="c-prazo"></label><label class="liga"><input type="checkbox" id="c-feito"><span>Já está feito</span></label>
+    <div class="rotulo">Etiquetas<div id="c-ets" class="escolhe-et"></div></div><label>Encontro ligado a este cartão<select id="c-encontro"></select></label>
+    <div class="linha-bt"><label class="bt leve"><span id="c-foto-t">Colocar foto</span><input type="file" id="c-foto" accept="image/*"></label><button type="button" class="bt leve" id="c-tira">Tirar foto</button><button type="button" class="bt leve" id="c-duplicar">Duplicar</button><button type="button" class="bt leve" id="c-arquivar">Arquivar</button></div>
+  </div></div></dialog>
+
+<dialog id="lista-janela" class="janela" aria-label="Lista"><form id="lista-form"><header><h2>Lista</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><label>Nome<input id="l-nome" maxlength="40"></label><div class="linha-bt"><button type="button" class="bt leve" id="l-antes">Mover para a esquerda</button><button type="button" class="bt leve" id="l-depois">Mover para a direita</button><button type="button" class="bt leve" id="l-arquivar">Arquivar os cartões</button><button type="button" class="bt perigo" id="l-excluir">Excluir lista</button></div></div><footer><button type="submit" class="bt">Salvar nome</button></footer></form></dialog>
+<dialog id="q-arq-janela" class="janela" aria-label="Cartões arquivados"><header><h2>Cartões arquivados</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><ul id="arq-lista"></ul></div></dialog>
+<dialog id="et-janela" class="janela" aria-label="Etiquetas"><form id="et-form"><header><h2>Etiquetas</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><ul id="et-lista"></ul><button type="button" class="texto" id="et-mais">Criar etiqueta</button></div><footer><button type="submit" class="bt">Salvar etiquetas</button></footer></form></dialog>
+<dialog id="confirma" class="janela pequena" aria-label="Confirmar"><div class="janela-corpo"><h2></h2><p></p></div><footer><button type="button" class="bt leve nao">Cancelar</button><button type="button" class="bt sim"></button></footer></dialog>
+<div id="aviso" class="aviso" role="status"></div>
+
+<script src="../assets/js/firebase-config.js"></script>
+<script src="../assets/js/dados.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/banco.js"></script>
+<script src="js/painel.js"></script>
+<script src="js/encontros.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/quadro.js"></script>
+</body>
+</html>

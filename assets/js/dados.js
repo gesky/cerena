@@ -1,0 +1,57 @@
+/* ============================================================
+   CERENA ARTE: TUDO O QUE MUDA NO DIA A DIA FICA AQUI
+   Edite só este arquivo para trocar encontros, vagas, Pix, WhatsApp e fotos do mural.
+   ============================================================ */
+window.CERENA = {
+  whatsapp: '5514996552185',              // só números, com 55 + DDD
+  instagram: 'cerena.arte',
+  pix: {
+    chave: '+5514996552185',              // celular: +55DDDNUMERO | e-mail | CPF/CNPJ só com números
+    chaveVisivel: '(14) 99655-2185',
+    nome: 'CERENA ARTE',                  // até 25 letras, sem acento
+    cidade: 'BOTUCATU'
+  },
+  // Dados exigidos por lei em site que vende (Decreto 7.962/2013).
+  // Enquanto vazios, aparecem destacados em rosa nas páginas de política.
+  empresa: { razao: '', documento: 'CPF 431.630.858-06', endereco: '', email: '', atualizado: '28 de dezembro de 2026' },
+
+  // ENCONTROS: o primeiro com data futura vira o destaque da home.
+  // Sai do ar sozinho quando começa. Sem nenhum, aparece o aviso "próximo em breve".
+  encontros: [
+    {
+      id: 'ceramica-fria-e-brunch',
+      titulo: 'Cerâmica Fria e Brunch',
+      chamada: 'Dois sábados à tarde para criar em cerâmica fria com calma, boa companhia e um brunch especial.',
+      datas: ['2027-01-23', '2027-01-30'],  // uma ou mais datas
+      inicio: '14:00', fim: '18:00',
+      local: 'Full Coffee', endereco: 'R. Cel. José V. Vilas Bôas, 307, Centro, Botucatu, SP',
+      opcoes: [
+        { nome: 'Individual', pessoas: 1, preco: 180 },
+        { nome: 'Dupla', pessoas: 2, preco: 340 }
+      ],
+      vagas: null,                          // null = não mostra. Número = mostra quantas restam. 0 = esgotado
+      foto: 'assets/img/encontro-pintura.webp',
+      foto2: 'assets/img/encontro-maos.webp',
+      descricao: ['São dois encontros que se completam. Você cria no seu ritmo, com a Amanda por perto do começo ao fim, e não precisa ter feito nada parecido antes.'],
+      inclui: ['Todos os materiais necessários', 'Orientação durante todo o processo criativo', 'Brunch especial'],
+      importante: 'A oficina é composta por dois encontros complementares. É preciso ter disponibilidade para participar das duas datas.'
+    }
+  ],
+  // CARROSSEL dentro do porta polaroid: fotos quadradas (640 x 640)
+  carrossel: ['assets/img/polaroid-1.webp', 'assets/img/polaroid-2.webp', 'assets/img/polaroid-3.webp'],
+
+  // MURAL DE FOTOS: sem "foto", aparece um espaço reservado.
+  // tamanho: 'g' = grande, 'v' = vertical, 'h' = horizontal, vazio = normal
+  mural: [
+    { foto: 'assets/img/mural-moldura.webp', tamanho: 'g', legenda: 'Porta polaroid ganhando cor' },
+    { foto: '', tamanho: '', legenda: 'Foto de evento' },
+    { foto: 'assets/img/mural-imas.webp', tamanho: 'v', legenda: 'Ímãs de geladeira' },
+    { foto: '', tamanho: '', legenda: 'Foto de oficina' },
+    { foto: '', tamanho: 'h', legenda: 'Foto de evento' },
+    { foto: 'assets/img/mural-pintura.webp', tamanho: '', legenda: 'Pintura de marca-páginas' },
+    { foto: '', tamanho: '', legenda: 'Foto de evento' },
+    { foto: '', tamanho: 'h', legenda: 'Foto de oficina' },
+    { foto: '', tamanho: '', legenda: 'Foto de evento' },
+    { foto: 'assets/img/mural-gode.webp', tamanho: '', legenda: 'Ímã em formato de godê' }
+  ]
+};

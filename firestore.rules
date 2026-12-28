@@ -2,10 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Único usuário do painel. Cole aqui o UID da conta da Amanda
-    // (Firebase > Authentication > Users > coluna "User UID").
+    // Único usuário do painel.
     function amanda() {
-      return request.auth != null && request.auth.uid == 'COLE_O_UID_AQUI';
+      return request.auth != null && request.auth.uid == 'jaDrshXCBhQDSf2q4k1y9PJ0KbG3';
     }
 
     // A Amanda lê e altera tudo. Mais ninguém altera nada.

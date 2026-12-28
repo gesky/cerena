@@ -13,7 +13,7 @@
     <div class="detalhe-texto">
       <h1>${esc(e.titulo)}</h1>
       ${e.descricao.map(p => `<p>${esc(p)}</p>`).join('')}
-      <dl class="ficha"><div><dt>Quando</dt><dd>${quando(e)}<br>${semana(e)}, ${horario(e)}</dd></div><div><dt>Onde</dt><dd>${esc(e.local)}<br>${esc(e.endereco)}</dd></div>${v ? `<div><dt>Vagas</dt><dd>${v}</dd></div>` : ''}<div><dt>Incluso</dt><dd><ul>${e.inclui.map(i => `<li>${esc(i)}</li>`).join('')}</ul></dd></div></dl>
+      <dl class="ficha"><div><dt>Quando</dt><dd>${quando(e)}<br>${semana(e)}, ${horario(e)}</dd></div><div><dt>Onde</dt><dd>${esc(e.local)}<br>${esc(e.endereco)}</dd></div>${v ? `<div><dt>Vagas</dt><dd>${v === 'Vagas limitadas' ? 'Limitadas' : v}</dd></div>` : ''}<div><dt>Incluso</dt><dd><ul>${e.inclui.map(i => `<li>${esc(i)}</li>`).join('')}</ul></dd></div></dl>
       ${e.importante ? `<p class="importante"><strong>Importante:</strong> ${esc(e.importante)}</p>` : ''}
       ${!esgotado(e) && ops.length ? `<form class="caixa-reserva" action="reserva.html"><input type="hidden" name="e" value="${e.id}">
         <fieldset><legend>Como você vem?</legend><div class="opcoes">${ops.map((o, k) => `<label><input type="radio" name="o" value="${o.i}"${k ? '' : ' checked'}><span><b>${esc(o.nome)}</b><strong>${real(o.preco)}</strong><small>${o.pessoas === 1 ? 'para 1 pessoa' : `para ${o.pessoas} pessoas`}</small></span></label>`).join('')}</div></fieldset>

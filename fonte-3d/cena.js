@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COR, OBJ, placa, retangulo, ondulado, textura, graos, imaCamera, gode, potinhos, estrela, pincel, tempo } from './pecas.js';
+import { COR, OBJ, placa, retangulo, ondulado, textura, graos, esteca, gode, bisnagas, estrela, pincel, tempo } from './pecas.js';
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function palco(canvas, z=9.5){
@@ -40,8 +40,8 @@ function topo(canvas,fotos){
   const carrega=fotos=>Promise.all(fotos.map(u=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u;}))).then(v=>{imgs.splice(0,imgs.length,...v.filter(Boolean));vez=0;troca=null;relogio=0;quadroFoto(null);p.pinta();}); carrega(fotos);
 
   const extras=[]; const poe=(o,x,y,z,e,rx,ry,rz)=>{o.position.set(x,y,z);o.scale.setScalar(e);o.rotation.set(rx,ry,rz);p.s.add(o);extras.push({o,e,x,y,ry,rx,f:extras.length*1.7,g:0});return o;};
-  poe(imaCamera(),-2.1,-1.5,.7,.56,.08,.25,.16); poe(gode(),2.1,1.45,-.2,.45,.05,-.3,.05);
-  poe(potinhos(),2.06,-1.52,.7,.45,.32,-.1,0); poe(estrela(COR.terra,.75),-2.17,1.42,-.3,.74,.05,.25,0);
+  poe(esteca(),-2.0,-1.28,.7,.45,.08,.3,.5); poe(gode(),2.1,1.45,-.2,.45,.05,-.3,.05);
+  poe(bisnagas(),1.98,-1.36,.7,.44,.12,-.1,0); poe(estrela(COR.terra,.75),-2.17,1.42,-.3,.74,.05,.25,0);
   const pin=pincel(COR.rosa,COR.azul); pin.scale.setScalar(.9); p.s.add(pin);
 
   const cx=moldura.caixa, uvDe=(x,y)=>[(x-cx.x)/cx.W,(y-cx.y)/cx.H];
@@ -87,7 +87,7 @@ function vitrine(canvas){
   p.quadro=(dt,t)=>{ for(const k in itens){const o=itens[k],al=k===atual?1:0;o.e+=(al-o.e)*(calmo?1:1-Math.pow(k===atual?.004:.00005,dt));o.visible=o.e>.02;o.scale.setScalar(Math.max(.001,o.e));o.giro=(o.giro||0)*Math.pow(.03,dt);o.rotation.set(.28,(calmo?-.45:Math.sin(t*.5)*.55-.2)+(calmo?0:o.giro),0);o.position.y=calmo?0:Math.sin(t*.9)*.06;} };
   p.aoAjustar=(w,h)=>{ p.c.position.z=w/h<1?10/(w/h):10; };
   /* monta e desenha uma vez cada peça antes de a pessoa chegar na seção: sem isso, a rolagem engasga a cada assunto novo */
-  const prepara=()=>{ const fila=Object.keys(OBJ), pausa=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:700}):f=>setTimeout(f,60);
+  const prepara=chaves=>{ const fila=[...chaves], pausa=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:700}):f=>setTimeout(f,60);
     const vez=()=>{const k=fila.shift();if(!k)return;const o=itens[k]||monta(k);if(k!==atual){const e=o.visible;o.visible=true;p.r.compile(p.s,p.c);p.r.render(p.s,p.c);o.visible=e;}pausa(vez);}; pausa(vez); };
   return {mostra, prepara, foto(k){mostra(k);for(const j in itens)itens[j].visible=false;const o=itens[k];o.visible=true;o.e=1;o.scale.setScalar(1);o.rotation.set(.28,-.45,0);p.r.render(p.s,p.c);}};
 }

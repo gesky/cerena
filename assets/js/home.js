@@ -9,14 +9,15 @@
         <div class="quando${e.datas.length > 1 ? ' varias' : ''}"><strong>${dias(e)}</strong><span>${meses(e)}<br>${semana(e)}<br>${horario(e)}</span></div>
         <h3>${esc(e.titulo)}</h3>
         <p class="chamada">${esc(e.chamada)}</p>
-        <dl><div><dt>Onde</dt><dd>${esc(e.local)}, Botucatu</dd></div><div><dt>Valor</dt><dd>${valores(e).join('<br>')}</dd></div>${v ? `<div><dt>Vagas</dt><dd>${v}</dd></div>` : ''}</dl>
+        <dl><div><dt>Onde</dt><dd>${esc(e.local)}, Botucatu-SP</dd></div><div><dt>Valor</dt><dd>${valores(e).join('<br>')}</dd></div>${e.inclui?.length ? `<div class="incluso"><dt>O que está incluso</dt><dd><ul>${e.inclui.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd></div>` : ''}</dl>
+        <p class="selo-vagas">${v}</p>
         ${esgotado(e) ? `<a class="botao" target="_blank" rel="noopener" href="${wa(`Oi, Amanda! Vi que "${e.titulo}" esgotou. Posso entrar na lista de espera?`)}">Entrar na lista de espera</a>` : `<a class="botao" href="encontro.html?e=${e.id}">Reservar minha vaga</a>`}
       </div>
       <a class="etiqueta-foto" href="encontro.html?e=${e.id}" tabindex="-1" aria-hidden="true"><img src="${esc(e.foto)}" alt="" width="880" height="1080"></a>
     </article>`; };
   const pintaEncontros = () => { const fs = futuros();
   if (!fs.length) alvo.innerHTML = `<div class="etiqueta vazia"><div class="etiqueta-corpo"><h3>O próximo encontro está sendo preparado</h3><p class="chamada">Me chama no WhatsApp que eu aviso quando a data sair.</p><a class="botao" target="_blank" rel="noopener" href="${wa('Oi, Amanda! Quero saber quando sair o próximo encontro criativo.')}">Quero ser avisada</a></div></div>`;
-  else alvo.innerHTML = etiqueta(fs[0]) + (fs.length > 1 ? `<ul class="mais-encontros">${fs.slice(1).map(e => `<li><a href="encontro.html?e=${e.id}"><b>${quando(e)}</b><span>${esc(e.titulo)}</span><i>${vagasTexto(e) || valores(e)[0]}</i></a></li>`).join('')}</ul>` : '');
+  else alvo.innerHTML = etiqueta(fs[0]) + (fs.length > 1 ? `<ul class="mais-encontros">${fs.slice(1).map(e => `<li><a href="encontro.html?e=${e.id}"><b>${quando(e)}</b><span>${esc(e.titulo)}</span><i>${typeof e.vagas === 'number' ? vagasTexto(e) : valores(e)[0]}</i></a></li>`).join('')}</ul>` : '');
     window.CerenaMovimento?.novos(alvo); };
   const semConexao = () => { alvo.innerHTML = `<div class="etiqueta vazia"><div class="etiqueta-corpo"><h3>Não deu para carregar os encontros</h3><p class="chamada">Atualize a página ou me chama no WhatsApp que eu conto as próximas datas.</p><a class="botao" target="_blank" rel="noopener" href="${wa('Oi, Amanda! Quais são os próximos encontros?')}">Chamar no WhatsApp</a></div></div>`; };
   CerenaConteudo.encontros().then(pintaEncontros, semConexao);
@@ -41,7 +42,7 @@
     $$('button', pontos).forEach((b, i) => b.onclick = () => { const r = secao.getBoundingClientRect(), y = scrollY + r.top + (r.height - palcoFixo.offsetHeight) * (i + .5) / linhas.length, L = window.CerenaMovimento?.lenis; L ? L.scrollTo(y, { duration: 1 }) : scrollTo(0, y); });
     /* no celular, a barra do navegador some e volta durante a rolagem: a altura fica travada para nada mudar de tamanho */
     let larg = 0; const trava = () => { if (innerWidth === larg) return; larg = innerWidth; secao.style.removeProperty('--tela'); if (toque) secao.style.setProperty('--tela', palcoFixo.offsetHeight + 'px'); }; trava(); addEventListener('resize', trava);
-    try { vit = CerenaCena.vitrine($('#vitrine')); window.__vit = vit; if (document.readyState === 'complete') vit.prepara(); else addEventListener('load', () => vit.prepara()); } catch (e) { document.body.classList.remove('com-3d'); return; }
+    try { vit = CerenaCena.vitrine($('#vitrine')); window.__vit = vit; if (document.readyState === 'complete') vit.prepara(linhas.map(l => l.dataset.peca)); else addEventListener('load', () => vit.prepara(linhas.map(l => l.dataset.peca))); } catch (e) { document.body.classList.remove('com-3d'); return; }
     let t = false; const roda = () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; passo(); }); } }; addEventListener('scroll', roda, { passive: true }); addEventListener('resize', roda); passo();
   };
   const inicia = padrao => { try { topo = CerenaCena.topo(tela, []); CerenaConteudo.carrossel().catch(() => null).then(f => topo.fotos(f && !(location.protocol === 'file:' && f.some(u => !u.startsWith('data:'))) ? f : padrao)); window.__topo = topo; ligaPalco(); } catch (e) { $('.hero-palco').classList.add('sem-3d'); } };

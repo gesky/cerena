@@ -21,7 +21,7 @@
     wa: t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`,
     futuros: () => C.encontros.filter(e => { const f = dia(e.datas[0]); const [h, m] = e.inicio.split(':'); f.setHours(h, m); return f > new Date(); }).sort((a, b) => a.datas[0].localeCompare(b.datas[0])),
     esgotado: e => e.vagas !== null && e.vagas <= 0,
-    vagasTexto: e => e.vagas === null || e.vagas === undefined ? '' : e.vagas <= 0 ? 'Esgotado' : e.vagas === 1 ? 'Última vaga' : e.vagas <= 4 ? `Últimas ${e.vagas} vagas` : `${e.vagas} vagas`
+    vagasTexto: e => e.vagas === null || e.vagas === undefined ? 'Vagas limitadas' : e.vagas <= 0 ? 'Esgotado' : e.vagas === 1 ? 'Última vaga' : e.vagas <= 4 ? `Últimas ${e.vagas} vagas` : `${e.vagas} vagas`
   };
   $$('[data-wa]').forEach(a => { a.href = U.wa(a.dataset.wa); a.target = '_blank'; a.rel = 'noopener'; });
   $$('[data-insta]').forEach(a => { a.href = `https://www.instagram.com/${C.instagram}/`; a.target = '_blank'; a.rel = 'noopener'; });

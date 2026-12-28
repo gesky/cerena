@@ -20,20 +20,20 @@ window.CERENA = {
   encontros: [
     {
       id: 'ceramica-fria-e-brunch',
-      titulo: 'Cerâmica Fria e Brunch',
-      chamada: 'Dois sábados à tarde para criar em cerâmica fria com calma, boa companhia e um brunch especial.',
+      titulo: 'Cerâmica fria & Brunch',
+      chamada: 'Serão dois encontros para você colocar a mão na massa e criar uma peça de cerâmica fria do zero. Não é necessário ter experiência.',
       datas: ['2027-01-23', '2027-01-30'],  // uma ou mais datas
-      inicio: '14:00', fim: '18:00',
+      inicio: '14:00', fim: '17:00',
       local: 'Full Coffee', endereco: 'R. Cel. José V. Vilas Bôas, 307, Centro, Botucatu, SP',
       opcoes: [
         { nome: 'Individual', pessoas: 1, preco: 180 },
         { nome: 'Dupla', pessoas: 2, preco: 340 }
       ],
-      vagas: null,                          // null = não mostra. Número = mostra quantas restam. 0 = esgotado
+      vagas: null,                          // null = "Vagas limitadas". Número = mostra quantas restam. 0 = esgotado
       foto: 'assets/img/encontro-pintura.webp',
       foto2: 'assets/img/encontro-maos.webp',
-      descricao: ['São dois encontros que se completam. Você cria no seu ritmo, com a Amanda por perto do começo ao fim, e não precisa ter feito nada parecido antes.'],
-      inclui: ['Todos os materiais necessários', 'Orientação durante todo o processo criativo', 'Brunch especial'],
+      descricao: ['Serão dois encontros para você colocar a mão na massa e criar uma peça de cerâmica fria do zero. Não é necessário ter experiência.'],
+      inclui: ['500g de cerâmica fria', 'Todos os materiais necessários', 'Brunch delicioso', 'Orientação durante toda a experiência'],
       importante: 'A oficina é composta por dois encontros complementares. É preciso ter disponibilidade para participar das duas datas.'
     }
   ],
@@ -59,7 +59,7 @@ window.CERENA = {
   links: {
     fundo: 'azul', frase: 'Ateliê de cerâmica fria em Botucatu. Feito à mão, com serenidade.',
     itens: [
-      { id: 'site', titulo: 'Nosso site', texto: 'Peças, encomendas e oficinas', destino: 'site', alvo: '', icone: 'desenho', valor: 'autorais', cor: 'claro', oculto: false },
+      { id: 'site', titulo: 'Nosso site', texto: 'Clube, oficinas e encomendas', destino: 'site', alvo: '', icone: 'desenho', valor: 'autorais', cor: 'claro', oculto: false },
       { id: 'encontros', titulo: 'Encontros', texto: '', destino: 'encontros', alvo: '', icone: 'desenho', valor: 'clube', cor: 'palha', oculto: false },
       { id: 'sugerir', titulo: 'Sugira uma oficina', texto: 'Conta o que você quer criar', destino: 'form', alvo: 'sugerir-oficina', icone: 'desenho', valor: 'aulas', cor: 'rosaclaro', oculto: false },
       { id: 'ministrar', titulo: 'Faça a sua oficina com a Cerena', texto: 'Para artistas que querem ensinar', destino: 'form', alvo: 'ministrar-oficina', icone: 'desenho', valor: 'oficinas', cor: 'musgo', oculto: false }

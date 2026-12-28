@@ -3,7 +3,7 @@
 Abra `index.html` no navegador. Para publicar, suba a pasta inteira no GitHub Pages.
 
 - **Painel da Amanda:** `admin/index.html` (publicado: `seusite/admin/`). Encontros, fotos do mosaico, carrossel, formulários e quadro de afazeres são mudados por lá. Para ligar o Firebase, siga o `GUIA-FIREBASE.md`
-- **Página de links (no lugar do Linktree):** `links/index.html` (publicado: `seusite/links/`). Os dois primeiros botões são fixos; os outros são os formulários marcados com "Mostrar na página de links" no painel
+- **Página de links (no lugar do Linktree):** `links/index.html` (publicado: `seusite/links/`). Cartões, cores e frase são editados na aba Links do painel
 - **Calendário:** `encontros.html`, montado sozinho com os encontros publicados
 - **Formulários:** criados no painel, abrem em `formulario.html?f=nome-do-formulario`
 - **Pix, WhatsApp e dados da empresa:** `assets/js/dados.js`. Os encontros e fotos desse arquivo só valem até o primeiro login no painel, que copia tudo para o Firebase. Depois disso, mude pelo painel

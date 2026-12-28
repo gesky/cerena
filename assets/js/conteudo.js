@@ -41,6 +41,7 @@
   window.CerenaConteudo = {
     async encontros() { const l = await colecao('encontros', ['status', 'publicado']); if (l) CERENA.encontros = l.map(e => ({ ...e, vagas: typeof e.vagas === 'number' ? e.vagas : null, descricao: e.descricao || [], inclui: e.inclui || [] })).filter(e => e.datas?.length && e.opcoes?.length); return CERENA.encontros; },
     async mural() { const l = await colecao('mural'); return l ? porOrdem(l) : CERENA.mural; },
+    async links() { if (!ligado) return local('site')?.links || null; const d = await pede('/site/links'); return d ? campos(d.fields) : null; },
     async formularios() { return porOrdem(await colecao('formularios', ['status', 'publicado']) || []); },
     async formulario(id) {
       if (!ligado) return (local('formularios') || {})[id] || null;

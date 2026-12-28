@@ -41,3 +41,4 @@ Atualizar o arquivo no GitHub não muda as regras. É preciso colar o conteúdo 
 - Limites gratuitos: 1 GB guardado, 50 mil leituras e 20 mil gravações por dia, 10 GB de tráfego por mês. Se o limite do dia acabar, o site avisa e oferece o WhatsApp até o dia seguinte.
 - O plano gratuito não faz backup. Guarde as fotos originais.
 - Se alguém disser que o painel mostra "Esta conta não tem permissão", o UID nas regras não é o da conta usada.
+- A página de links fica no documento `site/links`. Ela usa as mesmas regras, não é preciso mudar nada para editá-la.

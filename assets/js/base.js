@@ -28,7 +28,7 @@
   $$('[data-fone]').forEach(e => e.textContent = C.pix.chaveVisivel);
   const falta = { razao: 'nome completo ou razão social', documento: 'CPF ou CNPJ', endereco: 'endereço', email: 'e-mail' };
   $$('[data-empresa]').forEach(e => { const k = e.dataset.empresa, v = C.empresa[k]; if (v) e.textContent = v; else { e.textContent = `[preencher ${falta[k]}]`; e.className = 'falta'; } });
-  $$('[data-ano]').forEach(e => e.textContent = new Date().getFullYear());
+  $$('[data-ano]').forEach(e => e.textContent = Math.max(2027, new Date().getFullYear()));
   /* ---------- menu ---------- */
   if ($('.topo')) { const topo = $('.topo'), menu = $('.menu-botao'), painel = $('#painel');
   const rola = () => topo.classList.toggle('rolou', scrollY > 60); addEventListener('scroll', rola, { passive: true }); rola();

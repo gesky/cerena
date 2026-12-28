@@ -33,13 +33,15 @@
   $('button', balao).onclick = () => { balao.classList.add('saindo'); setTimeout(() => balao.hidden = true, 260); };
 
   /* ---------- o que eu faço: um assunto por vez, conforme a rolagem ---------- */
-  const secao = $('#ofertas'), linhas = $$('.oferta'), pontos = $('.pontos'); let agora = -1;
+  const secao = $('#ofertas'), linhas = $$('.oferta'), pontos = $('.pontos'), palcoFixo = $('.fixo'); let agora = -1;
   const ativa = i => { if (i === agora) return; const ida = i > agora; agora = i; linhas.forEach((l, k) => { l.classList.toggle('ativa', k === i); l.classList.toggle('passou', k < i); }); $$('button', pontos).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('.vitrine-palco').dataset.cor = linhas[i].dataset.peca; vit?.mostra(linhas[i].dataset.peca, ida); };
-  const passo = () => { const r = secao.getBoundingClientRect(), curso = r.height - innerHeight; ativa(Math.max(0, Math.min(linhas.length - 1, Math.floor(-r.top / curso * linhas.length)))); };
+  const passo = () => { const r = secao.getBoundingClientRect(), curso = r.height - palcoFixo.offsetHeight; ativa(Math.max(0, Math.min(linhas.length - 1, Math.floor(-r.top / curso * linhas.length)))); };
   const ligaPalco = () => {
     document.body.classList.add('com-3d'); pontos.innerHTML = linhas.map(l => `<button type="button" aria-label="${esc($('h3', l).textContent)}"></button>`).join('');
-    $$('button', pontos).forEach((b, i) => b.onclick = () => { const r = secao.getBoundingClientRect(), y = scrollY + r.top + (r.height - innerHeight) * (i + .5) / linhas.length, L = window.CerenaMovimento?.lenis; L ? L.scrollTo(y, { duration: 1 }) : scrollTo(0, y); });
-    try { vit = CerenaCena.vitrine($('#vitrine')); window.__vit = vit; } catch (e) { document.body.classList.remove('com-3d'); return; }
+    $$('button', pontos).forEach((b, i) => b.onclick = () => { const r = secao.getBoundingClientRect(), y = scrollY + r.top + (r.height - palcoFixo.offsetHeight) * (i + .5) / linhas.length, L = window.CerenaMovimento?.lenis; L ? L.scrollTo(y, { duration: 1 }) : scrollTo(0, y); });
+    /* no celular, a barra do navegador some e volta durante a rolagem: a altura fica travada para nada mudar de tamanho */
+    let larg = 0; const trava = () => { if (innerWidth === larg) return; larg = innerWidth; secao.style.removeProperty('--tela'); if (toque) secao.style.setProperty('--tela', palcoFixo.offsetHeight + 'px'); }; trava(); addEventListener('resize', trava);
+    try { vit = CerenaCena.vitrine($('#vitrine')); window.__vit = vit; if (document.readyState === 'complete') vit.prepara(); else addEventListener('load', () => vit.prepara()); } catch (e) { document.body.classList.remove('com-3d'); return; }
     let t = false; const roda = () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; passo(); }); } }; addEventListener('scroll', roda, { passive: true }); addEventListener('resize', roda); passo();
   };
   const inicia = padrao => { try { topo = CerenaCena.topo(tela, []); CerenaConteudo.carrossel().catch(() => null).then(f => topo.fotos(f && !(location.protocol === 'file:' && f.some(u => !u.startsWith('data:'))) ? f : padrao)); window.__topo = topo; ligaPalco(); } catch (e) { $('.hero-palco').classList.add('sem-3d'); } };

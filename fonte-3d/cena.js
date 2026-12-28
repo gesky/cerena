@@ -6,8 +6,8 @@ function palco(canvas, z=9.5){
   const r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:!!window.CERENA_FOTO});
   const s=new THREE.Scene(), c=new THREE.PerspectiveCamera(28,1,.1,60); c.position.set(0,.7,z); c.lookAt(0,0,0);
   const l=new THREE.DirectionalLight('#fff',1.85); l.position.set(-3,5,6); s.add(l,new THREE.AmbientLight('#fff',1.28));
-  const p={r,s,c,vis:false,quadro:null};
-  const ajusta=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix();p.aoAjustar?.(w,h);if(p.quadro)p.quadro(0,0);r.render(s,c);};
+  const p={r,s,c,vis:false,quadro:null,leve:matchMedia('(pointer: coarse)').matches};
+  const ajusta=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(devicePixelRatio,p.leve?1.5:2));r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix();p.aoAjustar?.(w,h);if(p.quadro)p.quadro(0,0);r.render(s,c);};
   new ResizeObserver(ajusta).observe(canvas); p.ajusta=ajusta;
   let t0=0,rodando=false;
   const loop=t=>{ if(!p.vis||document.hidden){rodando=false;return;} const dt=Math.min(.05,(t-t0)/1000||0); t0=t; if(!calmo) tempo.value=Math.floor(t/210)%40; p.quadro?.(dt,t/1000); r.render(s,c); requestAnimationFrame(loop); };
@@ -82,9 +82,13 @@ function topo(canvas,fotos){
 /* ---------- lista "o que a gente faz" ---------- */
 function vitrine(canvas){
   const p=palco(canvas,10); const itens={}; let atual=null;
-  const mostra=(k,ida=true)=>{ if(k===atual||!OBJ[k])return; atual=k; if(!itens[k]){const o=OBJ[k]();o.scale.setScalar(.001);o.e=0;p.s.add(o);itens[k]=o;} itens[k].giro=ida?-2.6:2.6; if(!p.vis){p.quadro(1,0);p.r.render(p.s,p.c);} };
+  const monta=k=>{const o=OBJ[k]();o.scale.setScalar(.001);o.e=0;p.s.add(o);itens[k]=o;return o;};
+  const mostra=(k,ida=true)=>{ if(k===atual||!OBJ[k])return; atual=k; if(!itens[k])monta(k); itens[k].giro=ida?-2.6:2.6; if(!p.vis){p.quadro(1,0);p.r.render(p.s,p.c);} };
   p.quadro=(dt,t)=>{ for(const k in itens){const o=itens[k],al=k===atual?1:0;o.e+=(al-o.e)*(calmo?1:1-Math.pow(k===atual?.004:.00005,dt));o.visible=o.e>.02;o.scale.setScalar(Math.max(.001,o.e));o.giro=(o.giro||0)*Math.pow(.03,dt);o.rotation.set(.28,(calmo?-.45:Math.sin(t*.5)*.55-.2)+(calmo?0:o.giro),0);o.position.y=calmo?0:Math.sin(t*.9)*.06;} };
   p.aoAjustar=(w,h)=>{ p.c.position.z=w/h<1?10/(w/h):10; };
-  return {mostra, foto(k){mostra(k);for(const j in itens)itens[j].visible=false;const o=itens[k];o.visible=true;o.e=1;o.scale.setScalar(1);o.rotation.set(.28,-.45,0);p.r.render(p.s,p.c);}};
+  /* monta e desenha uma vez cada peça antes de a pessoa chegar na seção: sem isso, a rolagem engasga a cada assunto novo */
+  const prepara=()=>{ const fila=Object.keys(OBJ), pausa=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:700}):f=>setTimeout(f,60);
+    const vez=()=>{const k=fila.shift();if(!k)return;const o=itens[k]||monta(k);if(k!==atual){const e=o.visible;o.visible=true;p.r.compile(p.s,p.c);p.r.render(p.s,p.c);o.visible=e;}pausa(vez);}; pausa(vez); };
+  return {mostra, prepara, foto(k){mostra(k);for(const j in itens)itens[j].visible=false;const o=itens[k];o.visible=true;o.e=1;o.scale.setScalar(1);o.rotation.set(.28,-.45,0);p.r.render(p.s,p.c);}};
 }
 window.CerenaCena={topo,vitrine,COR};

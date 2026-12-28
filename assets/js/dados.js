@@ -53,5 +53,16 @@ window.CERENA = {
     { foto: '', tamanho: 'h', legenda: 'Foto de oficina' },
     { foto: '', tamanho: '', legenda: 'Foto de evento' },
     { foto: 'assets/img/mural-gode.webp', tamanho: '', legenda: 'Ímã em formato de godê' }
-  ]
+  ],
+
+  // PÁGINA DE LINKS: ponto de partida. Depois do primeiro login, mude pela aba Links do painel.
+  links: {
+    fundo: 'azul', frase: 'Ateliê de cerâmica fria em Botucatu. Feito à mão, com serenidade.',
+    itens: [
+      { id: 'site', titulo: 'Nosso site', texto: 'Peças, encomendas e oficinas', destino: 'site', alvo: '', icone: 'desenho', valor: 'autorais', cor: 'claro', oculto: false },
+      { id: 'encontros', titulo: 'Encontros', texto: '', destino: 'encontros', alvo: '', icone: 'desenho', valor: 'clube', cor: 'palha', oculto: false },
+      { id: 'sugerir', titulo: 'Sugira uma oficina', texto: 'Conta o que você quer criar', destino: 'form', alvo: 'sugerir-oficina', icone: 'desenho', valor: 'aulas', cor: 'rosaclaro', oculto: false },
+      { id: 'ministrar', titulo: 'Faça a sua oficina com a Cerena', texto: 'Para artistas que querem ensinar', destino: 'form', alvo: 'ministrar-oficina', icone: 'desenho', valor: 'oficinas', cor: 'musgo', oculto: false }
+    ]
+  }
 };

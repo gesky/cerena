@@ -76,7 +76,7 @@ export function imaLivro(){ const t=textura(512,680,(x,w,h)=>{x.fillStyle=COR.az
 /* bandejinha de joias da Amanda: retangulo macio, rosa, com a borda pintada de dourado */
 export function bandeja(){ const g=new THREE.Group(), W=1.62, D=.78, CR=.44, N=168, ROSA='#f3c6c4', LADO='#f4d0da', OURO='#cfab45';
   /* perfil de fora para dentro: [recuo a partir da borda, altura] */
-  const pf=[[.7,-.2],[.2,-.2],[.12,-.19],[.06,-.14],[.015,-.02],[0,.13],[.003,.185],[.014,.208],[.035,.215],[.056,.208],[.068,.185],[.074,.13],[.095,.02],[.14,-.045],[.205,-.075],[.3,-.08],[.52,-.08],[.78,-.08]];
+  const pf=[[.78,-.2],[.2,-.2],[.12,-.19],[.06,-.14],[.015,-.02],[0,.13],[.003,.185],[.014,.208],[.035,.215],[.056,.208],[.068,.185],[.074,.13],[.095,.02],[.14,-.045],[.205,-.075],[.3,-.08],[.52,-.08],[.78,-.08]];
   /* ponto k do contorno, com recuo d, sempre pelo mesmo angulo para as faixas nao torcerem */
   const per=(k,d)=>{const w=W-d,h=D-d,r=Math.max(.001,Math.min(CR,h)-Math.min(d*.55,CR*.6)),R2=Math.min(r,h,w),q=Math.PI*R2/2,L=[2*(h-R2),q,2*(w-R2),q,2*(h-R2),q,2*(w-R2),q],W0=Math.min(CR,D),B=[2*(D-W0),Math.PI*W0/2,2*(W-W0),Math.PI*W0/2]; const tot=2*B.reduce((a,b)=>a+b,0); let u=(k/N%1)*tot,m=0; while(m<7&&u>B[m%4]){u-=B[m%4];m++;} const f=B[m%4]?u/B[m%4]:0, t=f*L[m];
     const a=f*Math.PI/2, c=[[w,-(h-R2)+t],null,[w-R2-t,h],null,[-w,h-R2-t],null,[-(w-R2)+t,-h],null][m]; if(c)return c; const [cx,cy,a0]={1:[w-R2,h-R2,0],3:[-(w-R2),h-R2,Math.PI/2],5:[-(w-R2),-(h-R2),Math.PI],7:[w-R2,-(h-R2),Math.PI*1.5]}[m]; return [cx+R2*Math.cos(a0+a),cy+R2*Math.sin(a0+a)]; };
@@ -98,58 +98,36 @@ export function bandeja(){ const g=new THREE.Group(), W=1.62, D=.78, CR=.44, N=1
   [[.3,.02,-.22],[.52,.02,-.3]].forEach(([x,y,z])=>{const b=peca(new THREE.SphereGeometry(.095,24,18),{cor:COR.azul,traco:.016});b.position.set(x,y,z);g.add(b);});
   return g; }
 
-/* bloco de ceramica fria: tijolo amassado, cantos moles e rachaduras a nanquim */
-export function massa(){ const g=new THREE.Group(), H=[1.4,.42,.88], r=.25;
-  const b=new THREE.BoxGeometry(2,2,2,64,26,44), p=b.attributes.position, uv=b.attributes.uv, nn=(x,y,z)=>Math.sin(x*2.3+z*1.7)*.5+Math.sin(y*4.1-x*1.3+1)*.35+Math.sin(z*5.2+y*2.2+x*3.7)*.22+Math.sin(x*9.1+z*7.3)*.09;
-  const n0=b.attributes.normal; for(let i=0;i<p.count;i++){const nx=n0.getX(i),ny=n0.getY(i),nz=n0.getZ(i), q=[p.getX(i)*H[0],p.getY(i)*H[1],p.getZ(i)*H[2]], c=q.map((v,a)=>Math.max(-(H[a]-r),Math.min(H[a]-r,v))), d=q.map((v,a)=>v-c[a]), l=Math.hypot(...d)||1; const e=q.map((v,a)=>c[a]+d[a]/l*r), n=d.map(v=>v/l), k=.075*nn(...q);
-    /* o topo afunda um pouco para um lado, como na foto */
-    p.setXYZ(i,e[0]+n[0]*k,e[1]+n[1]*k+(e[1]>0?.05*Math.sin(e[0]*1.1+.6)-.03:0),e[2]+n[2]*k);
-    const u=uv.getX(i),v=uv.getY(i); if(ny>.5)uv.setXY(i,u,.42+v*.58); else uv.setXY(i,nx?u*.5+(nx>0?.5:0):u,v*.4); }
+/* bloco de ceramica fria: macio e liso, com poucas dobras */
+export function massa(){ const g=new THREE.Group(), H=[1.4,.44,.86], r=.3;
+  const b=new THREE.BoxGeometry(2,2,2,72,30,48), p=b.attributes.position, uv=b.attributes.uv, n0=b.attributes.normal, onda=(x,y,z)=>Math.sin(x*1.6+z*1.1)*.6+Math.sin(z*2.3-x*.9+y)*.4;
+  for(let i=0;i<p.count;i++){const nx=n0.getX(i),ny=n0.getY(i), q=[p.getX(i)*H[0],p.getY(i)*H[1],p.getZ(i)*H[2]], c=q.map((v,a)=>limite(v,H[a]-r)), d=q.map((v,a)=>v-c[a]), l=Math.hypot(...d)||1, n=d.map(v=>v/l), e=c.map((v,a)=>v+n[a]*r), k=.032*onda(...q);
+    p.setXYZ(i,e[0]+n[0]*k,e[1]+n[1]*k,e[2]+n[2]*k); const u=uv.getX(i),v=uv.getY(i); if(ny>.5)uv.setXY(i,u,.42+v*.58); else uv.setXY(i,nx?u*.5+(nx>0?.5:0):u,v*.4); }
   const liso=mergeVertices((()=>{const c=b.clone();c.deleteAttribute('uv');c.deleteAttribute('normal');return c;})(),1e-3); liso.computeVertexNormals(); const mapa=new Map(), ch=(x,y,z)=>`${Math.round(x*500)},${Math.round(y*500)},${Math.round(z*500)}`, lp=liso.attributes.position, ln=liso.attributes.normal; for(let i=0;i<lp.count;i++)mapa.set(ch(lp.getX(i),lp.getY(i),lp.getZ(i)),i); for(let i=0;i<p.count;i++){const k=mapa.get(ch(p.getX(i),p.getY(i),p.getZ(i)));if(k!==undefined)n0.setXYZ(i,ln.getX(k),ln.getY(k),ln.getZ(k));}
-  const t=textura(1400,1200,(x,w,h)=>{x.fillStyle='#fbf8f2';x.fillRect(0,0,w,h);x.fillStyle='#ece6dc';x.fillRect(0,h*.6,w,h*.4);
-    /* manchas suaves de amassado */
-    for(let i=0;i<26;i++){x.fillStyle=i%5?'rgba(150,136,122,.13)':'rgba(211,127,155,.12)';x.beginPath();x.ellipse(R()*w,R()*h,30+R()*90,8+R()*22,R()*.6-.3,0,7);x.fill();}
-    const racha=(X,Y,l,a,g0=9)=>{x.strokeStyle='rgba(71,50,33,.78)';x.lineCap=x.lineJoin='round';let px=X,py=Y,an=a;const n=12,cv=(R()-.5)*.24;for(let i=0;i<n;i++){const e=Math.sin((i+.7)/n*Math.PI);x.lineWidth=Math.max(1.6,g0*e);x.beginPath();x.moveTo(px,py);an+=cv+(R()-.5)*.22;px+=Math.cos(an)*l/n;py+=Math.sin(an)*l/n;x.lineTo(px,py);x.stroke();if(i===4&&g0>5){x.lineWidth=g0*.45;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(an+1)*l*.17,py+Math.sin(an+1)*l*.17);x.stroke();}}};
-    /* topo */ [[.1,.1,190,.3],[.3,.07,170,.55],[.62,.08,210,.25],[.84,.13,130,1.1],[.06,.42,150,1.2],[.2,.52,170,.15],[.7,.54,150,-.2],[.9,.4,120,1.6],[.45,.3,110,.4,4]].forEach(a=>racha(a[0]*w,a[1]*h*.98,a[2],a[3],a[4]));
-    /* laterais */ [[.08,.7,170,.7],[.2,.85,150,.15],[.36,.72,190,.35],[.55,.88,170,-.25],[.62,.7,150,.9],[.78,.8,190,.1],[.92,.72,120,1.2],[.44,.93,130,0,4]].forEach(a=>racha(a[0]*w,a[1]*h,a[2],a[3],a[4])); graos(x,w,h,700); });
-  g.add(peca(b,{mapa:t,traco:.03}));
-  /* pelotinhas soltas na borda */
-  [[-1.36,.1,.7,.07],[.5,-.3,.86,.075],[1.2,-.2,.8,.05]].forEach(([x,y,z,e])=>{const m=peca(new THREE.SphereGeometry(e,14,10),{cor:'#f6f1e8',traco:.014});m.position.set(x,y,z);m.scale.set(1.3,.8,1);g.add(m);});
-  return g; }
+  const t=textura(1400,1200,(x,w,h)=>{x.fillStyle='#fdfaf4';x.fillRect(0,0,w,h);const lado=x.createLinearGradient(0,h*.625,0,h*.69);lado.addColorStop(0,'#fdfaf4');lado.addColorStop(1,'#e9e0d2');x.fillStyle=lado;x.fillRect(0,h*.6,w,h*.4);
+    /* dobras: poucas curvas de nanquim que afinam nas pontas */
+    const dobra=(a,b,c,g)=>{x.fillStyle='rgba(71,50,33,.8)';x.beginPath();x.moveTo(a[0]*w,a[1]*h);x.quadraticCurveTo(b[0]*w,b[1]*h-g,c[0]*w,c[1]*h);x.quadraticCurveTo(b[0]*w,b[1]*h+g,a[0]*w,a[1]*h);x.fill();};
+    dobra([.13,.42],[.2,.475],[.3,.468],9); dobra([.2,.505],[.24,.52],[.29,.517],6); dobra([.74,.5],[.83,.485],[.88,.43],9);
+    dobra([.3,.86],[.4,.9],[.52,.875],10); dobra([.4,.925],[.45,.94],[.51,.932],6); dobra([.76,.78],[.82,.81],[.9,.795],9); graos(x,w,h,260); });
+  g.add(peca(b,{mapa:t,traco:.032})); return g; }
+const limite=(v,m)=>Math.max(-m,Math.min(m,v));
 
 /* gode: ima de geladeira da Amanda */
 export function gode(){ const g=new THREE.Group(), e=175, N=([x,y])=>V((x-408)/e,-(y-315)/e);
-  const c=new THREE.SplineCurve([[365,128],[415,150],[429,205],[442,256],[482,283],[540,278],[590,310],[606,370],[580,440],[520,485],[440,502],[350,485],[270,430],[222,350],[212,280],[235,205],[290,150],[365,128]].map(N));
-  const sh=new THREE.Shape(c.getPoints(150)), furo=new THREE.Path(); furo.absellipse(...N([387,307]).toArray(),.185,.225,0,Math.PI*2,true,-.2); sh.holes.push(furo);
+  const c=new THREE.CatmullRomCurve3([[365,128],[415,150],[429,205],[442,256],[482,283],[540,278],[590,310],[606,370],[580,440],[520,485],[440,502],[350,485],[270,430],[222,350],[212,280],[235,205],[290,150]].map(a=>{const v=N(a);return new THREE.Vector3(v.x,v.y,0);}),true,'catmullrom');
+  const sh=new THREE.Shape(c.getPoints(170).map(v=>V(v.x,v.y))), furo=new THREE.Path(); furo.absellipse(...N([387,307]).toArray(),.185,.225,0,Math.PI*2,true,-.2); sh.holes.push(furo);
   const t=textura(640,640,(x,w,h)=>{x.fillStyle=COR.barro;x.fillRect(0,0,w,h);graos(x,w,h,700);for(let i=0;i<60;i++){x.fillStyle=`rgba(71,50,33,${.35+R()*.4})`;x.beginPath();x.ellipse(R()*w,R()*h,1.5+R()*4,1.5+R()*3,R()*3,0,7);x.fill();}});
   g.add(placa(sh,.2,{mapa:t,traco:.03}));
   [[316,228,COR.vermelho],[300,331,COR.oliva],[356,417,COR.roxo],[451,441,COR.ouro],[528,381,COR.azul]].forEach(([x,y,cor])=>{const p=N([x,y]),b=peca(new THREE.SphereGeometry(.185,28,20),{cor,traco:.0001});b.scale.z=.42;b.position.set(p.x,p.y,.27);g.add(b);
     const l=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),new THREE.MeshBasicMaterial({color:'#fffdf7'}));l.position.set(p.x-.06,p.y+.065,.345);g.add(l);}); return g; }
-/* dois potinhos de tinta */
-export function pote(cor){ const g=new THREE.Group(); const t=textura(768,768,(x,w,h)=>{x.fillStyle=cor;x.fillRect(0,0,w,h);x.fillStyle=COR.barro;x.fillRect(0,h*.36,w,h*.36);x.fillStyle=COR.marrom;x.fillRect(0,h*.36,w,6);x.fillRect(0,h*.72,w,6);
-    for(let i=0;i<4;i++){const cx=(i+.5)*w/4,cy=h*.545;x.fillStyle=cor;x.beginPath();for(let k=0;k<=40;k++){const a=k/40*6.283,r=52*(1+.16*Math.sin(a*3+.6)+.07*Math.sin(a*5));x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*1.12);}x.fill();} graos(x,w,h,700);});
+/* potinho de tinta: vidro cheio de cor, sem etiqueta */
+export function pote(cor){ const g=new THREE.Group(); const t=textura(768,768,(x,w,h)=>{x.fillStyle=cor;x.fillRect(0,0,w,h);x.lineCap='round';x.strokeStyle='rgba(255,253,247,.75)';
+    for(let i=0;i<4;i++){const X=(i+.32)*w/4;x.lineWidth=15;x.beginPath();x.moveTo(X,h*.42);x.lineTo(X,h*.62);x.moveTo(X,h*.69);x.lineTo(X,h*.7);x.stroke();} graos(x,w,h,420);});
   g.add(peca(torno([[0,-.66],[.46,-.66],[.57,-.6],[.6,-.45],[.6,.28],[.56,.44],[.47,.53],[.46,.62],[.4,.66],[0,.66]],120,72),{mapa:t,traco:.026}));
   /* tampa canelada */
   const geo=torno([[0,.58],[.5,.58],[.52,.62],[.52,.98],[.49,1.04],[.4,1.06],[0,1.06]],70,216), p=geo.attributes.position; for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),r=Math.hypot(X,Z);if(r>.5&&Y>.66&&Y<.98){const f=1+.035*Math.cos(Math.atan2(Z,X)*30);p.setX(i,X*f);p.setZ(i,Z*f);}} geo.computeVertexNormals(); g.add(peca(geo,{cor:'#d3cdc1',traco:.026}));
   for(let i=0;i<30;i++){const a=(i+.5)/30*6.283,m=new THREE.Mesh(new THREE.BoxGeometry(.014,.27,.014),new THREE.MeshBasicMaterial({color:'#8d8375'}));m.position.set(Math.cos(a)*.512,.82,Math.sin(a)*.512);g.add(m);}
   return g; }
-export function potinhos(){ const g=new THREE.Group(), a=pote(COR.vermelho), b=pote(COR.ouro); a.position.set(-.62,.02,-.15); a.rotation.set(0,.4,.05); b.position.set(.62,-.16,.22); b.rotation.set(0,-.5,-.05); g.add(a,b); return g; }
-
-/* bisnagas de tinta: corpo redondo que achata ate a dobra do fundo */
-export function bisnaga(cor){ const g=new THREE.Group();
-  const t=textura(1024,768,(x,w,h)=>{x.fillStyle=COR.barro;x.fillRect(0,0,w,h);x.fillStyle=cor;x.beginPath();x.moveTo(0,h*.42);for(let i=0;i<=64;i++)x.lineTo(i/64*w,h*(.42+.028*Math.sin(i/64*Math.PI*2*8)));x.lineTo(w,h);x.lineTo(0,h);x.fill();
-    for(let i=0;i<3;i++){const cx=i*.5*w,cy=h*.27;x.fillStyle=cor;x.beginPath();x.moveTo(cx,cy-74);x.bezierCurveTo(cx+18,cy-34,cx+50,cy-8,cx+48,cy+20);x.bezierCurveTo(cx+46,cy+66,cx-46,cy+66,cx-48,cy+20);x.bezierCurveTo(cx-50,cy-8,cx-18,cy-34,cx,cy-74);x.fill();x.strokeStyle='#fffdf7';x.lineWidth=8;x.lineCap='round';x.beginPath();x.arc(cx,cy+14,28,.5,1.5);x.stroke();}graos(x,w,h,900);});
-  const geo=torno([[.5,-1.15],[.5,-.9],[.5,-.4],[.5,.2],[.5,.62],[.47,.74],[.36,.86],[.2,.93],[.17,.95]],90,72), p=geo.attributes.position;
-  for(let i=0;i<p.count;i++){const k=Math.max(0,Math.min(1,(.45-p.getY(i))/1.6)),e=k*k*(3-2*k);p.setX(i,p.getX(i)*(1+.3*e));p.setZ(i,p.getZ(i)*(1-.9*e));} geo.computeVertexNormals(); g.add(peca(geo,{mapa:t,traco:.026}));
-  const dobra=placa(retangulo(1.36,.2,.04),.05,{cor:'#d3cdc1',traco:.024}); dobra.position.set(0,-1.2,-.03); g.add(dobra);
-  g.add(peca(torno([[0,.92],[.23,.92],[.25,.96],[.21,1.3],[.18,1.34],[0,1.34]],50,36),{cor:COR.marrom===cor?COR.palha:cor,traco:.024}));
-  for(let i=0;i<12;i++){const a=i/12*6.283,m=new THREE.Mesh(new THREE.BoxGeometry(.012,.24,.012),new THREE.MeshBasicMaterial({color:COR.marrom}));m.position.set(Math.cos(a)*.238,1.12,Math.sin(a)*.238);m.rotation.set(Math.sin(a)*-.12,0,Math.cos(a)*.12);g.add(m);}
-  return g; }
-export function bisnagas(){ const g=new THREE.Group(), a=bisnaga(COR.vermelho), b=bisnaga(COR.ouro); a.position.set(-.52,.1,-.25); a.rotation.set(0,Math.PI/2+.1,.24); b.position.set(.5,-.1,.3); b.rotation.set(0,Math.PI/2-.1,-.2); [a,b].forEach(o=>{const i=new THREE.Group();while(o.children.length)i.add(o.children[0]);i.rotation.y=-o.rotation.y;o.add(i);}); g.add(a,b); return g; }
-/* esteca de madeira: uma ponta em espatula, outra em faca */
-export function esteca(){ const g=new THREE.Group(), B=[[-.02,1.98],[.13,1.86],[.24,1.55],[.25,1.2],[.17,.86],[.11,.6],[.13,.2],[.15,-.2],[.12,-.6],[.13,-.85],[.2,-1.1],[.2,-1.45],[.08,-1.8],[-.12,-2.02],[-.17,-1.9],[-.14,-1.4],[-.13,-1.05],[-.11,-.6],[-.15,-.2],[-.13,.2],[-.11,.6],[-.17,.86],[-.25,1.2],[-.25,1.55],[-.15,1.86],[-.02,1.98]].map(a=>V(...a));
-  const t=textura(256,1400,(x,w,h)=>{x.fillStyle='#d9a566';x.fillRect(0,0,w,h);for(let i=0;i<11;i++){x.strokeStyle=`rgba(71,50,33,${.16+R()*.24})`;x.lineWidth=2+R()*3;const a=R()*w,f=R()*6;x.beginPath();for(let y=0;y<=h;y+=20)x.lineTo(a+Math.sin(y/170+f)*12,y);x.stroke();}x.fillStyle=COR.rosa;x.fillRect(0,h*.4,w,h*.045);x.fillStyle=COR.barro;x.fillRect(0,h*.46,w,h*.02);x.fillStyle=COR.rosa;x.fillRect(0,h*.495,w,h*.045);graos(x,w,h,500);});
-  const c=new THREE.SplineCurve(B); g.add(placa(new THREE.Shape(c.getPoints(200)),.09,{mapa:t,traco:.028})); return g; }
 
 export const OBJ = {
   autorais(){ const g=new THREE.Group(); const c=imaCamera(), e=imaEnvelope(), l=imaLivro();
@@ -161,10 +139,9 @@ export const OBJ = {
     const p=peca(torno([[0,-.85],[.6,-.85],[.7,-.75],[.68,0],[.72,.7],[.64,.74],[.58,.6],[.58,-.6],[0,-.68]]),{mapa:t}); p.position.y=-.55; g.add(p);
     [[COR.azul,COR.rosa,.26,-.32,.12],[COR.rosa,COR.azul,-.3,.34,-.05],[COR.oliva,COR.palha,0,.04,-.3]].forEach(([c,pt,x,rz,z])=>{const b=pincel(pt,c);b.rotation.z=Math.PI+rz;b.scale.setScalar(.92);b.position.set(-Math.sin(rz)*2.45,1.85+Math.abs(x)*-.4,z*.6);g.add(b);});
     const s=pote(COR.vermelho); s.scale.setScalar(.4); s.position.set(1.0,-1.17,.6); s.rotation.set(0,-.3,0); g.add(s); return g; },
-  clube(){ const g=new THREE.Group(); const c=[COR.azul,COR.palha,COR.rosa,COR.oliva];
-    c.forEach((k,i)=>{const t=textura(512,512,(x,w,h)=>{x.fillStyle=k;x.fillRect(0,0,w,h);if(i%2===0)for(let j=0;j<10;j++){x.fillStyle=COR.barro;x.beginPath();x.arc((j+.5)*w/10,h*.4,13,0,7);x.fill();}graos(x,w,h,900);});
-      const b=tigela(k,t); b.position.set(Math.sin(i*2.1)*.09,-.95+i*.5,0); b.rotation.z=Math.sin(i*1.7)*.06; b.scale.setScalar(1.28-i*.08); g.add(b);});
-    const s=new THREE.Group(), b=pincel(COR.rosa,COR.azul); b.scale.setScalar(.95); b.rotation.z=Math.PI/2; b.position.x=1.42; s.add(b); s.position.set(0,1.1,.12); s.rotation.set(0,.3,-.05); g.add(s); g.children.forEach(k=>k.position.y-=.34); return g; },
+  clube(){ const g=new THREE.Group(), a=gode(); a.scale.setScalar(1.12); a.position.set(-.18,-.12,0); g.add(a);
+    const b=pincel(COR.rosa,COR.azul), s=new THREE.Group(); b.scale.setScalar(.7); s.add(b); s.position.set(.42,.02,.42); s.rotation.set(0,0,-.5); g.add(s);
+    const o=new THREE.Group(); g.rotation.set(-.3,.25,0); o.add(g); return o; },
   aulas(){ const g=new THREE.Group();
     const m=massa(); m.position.set(-.1,-.35,-.1); m.rotation.y=.12; g.add(m);
     const s=pote(COR.azul); s.scale.setScalar(.46); s.position.set(-1.12,-.5,1.25); s.rotation.set(0,.3,0); g.add(s);

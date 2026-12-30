@@ -3,14 +3,13 @@
   /* ---------- encontros ---------- */
   const alvo = $('#lista-encontros');
   const etiqueta = e => { const v = vagasTexto(e); return `
-    <article class="etiqueta">
+    <article class="etiqueta"><p class="selo-vagas">${v}</p>
       <svg class="cordao" viewBox="0 0 154 150" aria-hidden="true"><path pathLength="1" d="M-10 18C60 4 96 30 92 62S40 96 58 116s70-6 96-34"/></svg>
       <div class="etiqueta-corpo">
         <div class="quando${e.datas.length > 1 ? ' varias' : ''}"><strong>${dias(e)}</strong><span>${meses(e)}<br>${semana(e)}<br>${horario(e)}</span></div>
         <h3>${esc(e.titulo)}</h3>
         <p class="chamada">${esc(e.chamada)}</p>
         <dl><div><dt>Onde</dt><dd>${esc(e.local)}, Botucatu-SP</dd></div><div><dt>Valor</dt><dd>${valores(e).join('<br>')}</dd></div>${e.inclui?.length ? `<div class="incluso"><dt>O que está incluso</dt><dd><ul>${e.inclui.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd></div>` : ''}</dl>
-        <p class="selo-vagas">${v}</p>
         ${esgotado(e) ? `<a class="botao" target="_blank" rel="noopener" href="${wa(`Oi, Amanda! Vi que "${e.titulo}" esgotou. Posso entrar na lista de espera?`)}">Entrar na lista de espera</a>` : `<a class="botao" href="encontro.html?e=${e.id}">Reservar minha vaga</a>`}
       </div>
       <a class="etiqueta-foto" href="encontro.html?e=${e.id}" tabindex="-1" aria-hidden="true"><img src="${esc(e.foto)}" alt="" width="880" height="1080"></a>

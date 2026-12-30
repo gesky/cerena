@@ -12,15 +12,16 @@
     const g = { proximos: [], rascunhos: [], realizados: [], arquivados: [] }; todos.forEach(x => g[grupo(x)].push(x)); Object.values(g).forEach(l => l.sort((a, b) => a.datas[0].localeCompare(b.datas[0]))); g.realizados.reverse();
     $('#enc-filtros').innerHTML = Object.keys(g).map(k => `<button type="button" aria-pressed="${k === filtro}" data-f="${k}">${NOMES[k]}${g[k].length ? ` <b>${g[k].length}</b>` : ''}</button>`).join('');
     $('#enc-lista').innerHTML = g[filtro].map((x, i) => {
-      const v = typeof x.vagas === 'number';
+      const v = typeof x.vagas === 'number', ins = P.inscritos.de(x.id);
       return `<li class="enc" data-id="${x.id}"><img src="${esc(src(x.foto))}" alt="" loading="lazy">
       <div class="enc-info">${filtro === 'proximos' && !i ? '<span class="selo-destaque">Em destaque no site</span>' : ''}<h3>${esc(x.titulo)}</h3>
-        <p>${esc(lista(x.datas.map(P.curta)))}, ${esc(x.inicio)} às ${esc(x.fim)}<br>${esc(x.local)}</p><p>${esc(x.opcoes.map(o => `${o.nome} ${P.real(o.preco)}`).join(', '))}</p></div>
+        <p>${esc(lista(x.datas.map(P.curta)))}, ${esc(x.inicio)} às ${esc(x.fim)}<br>${esc(x.local)}</p><p>${esc(x.opcoes.map(o => `${o.nome} ${P.real(o.preco)}`).join(', '))}</p>${ins.total ? `<p class="enc-ins"><strong>${ins.ok}</strong> ${ins.ok === 1 ? 'pessoa confirmada' : 'pessoas confirmadas'}${ins.espera ? `, <strong>${ins.espera}</strong> aguardando pagamento` : ''}</p>` : ''}</div>
       ${filtro === 'proximos' ? `<div class="enc-vagas">${v ? `<span>Vagas restantes</span><div><button type="button" data-v="-1" aria-label="Menos uma vaga" ${x.vagas <= 0 ? 'disabled' : ''}>−</button><strong>${x.vagas <= 0 ? 'Esgotado' : x.vagas}</strong><button type="button" data-v="1" aria-label="Mais uma vaga">+</button></div>` : '<span>Vagas sem controle</span>'}</div>` : ''}
-      <div class="enc-acoes"><button type="button" class="bt" data-a="editar">Editar</button>${filtro === 'proximos' ? `<a class="bt leve" href="../encontro.html?e=${encodeURIComponent(x.id)}" target="_blank">Ver no site</a>` : ''}
+      <div class="enc-acoes">${filtro !== 'rascunhos' || ins.total ? `<button type="button" class="bt" data-a="inscritos">Ver inscritos${ins.total ? ` (${ins.total})` : ''}</button>` : ''}<button type="button" class="bt leve" data-a="editar">Editar</button>${filtro === 'proximos' ? `<a class="bt leve" href="../encontro.html?e=${encodeURIComponent(x.id)}" target="_blank">Ver no site</a>` : ''}
         ${filtro === 'rascunhos' || filtro === 'arquivados' ? '<button type="button" class="bt leve" data-a="publicar">Publicar</button>' : ''}<button type="button" class="bt leve" data-a="duplicar">Duplicar</button>${filtro === 'proximos' || filtro === 'realizados' ? '<button type="button" class="bt leve" data-a="custos">Custos</button>' : ''}${filtro !== 'arquivados' ? '<button type="button" class="bt leve" data-a="arquivar">Arquivar</button>' : '<button type="button" class="bt perigo" data-a="excluir">Excluir</button>'}</div></li>`;
     }).join('') || `<li class="vazio">${VAZIO[filtro]}</li>`;
   };
+  P.pintaEncontros = pinta;
   const novo = () => ({ titulo: '', chamada: '', datas: [''], inicio: '14:00', fim: '17:00', local: '', endereco: 'Botucatu, SP', opcoes: [{ nome: 'Individual', pessoas: 1, preco: 0 }], vagas: null, foto: '', foto2: '', foto3: '', descricao: [], inclui: ['Todos os materiais necessários'], importante: '', status: 'rascunho' });
 
   /* ---------- formulário ---------- */
@@ -43,18 +44,18 @@
   P.abreEncontro = id => { const x = todos.find(t => t.id === id); if (x) abre(x, 'Editar encontro'); }; P.novoEncontro = d => abre({ datas: [d || ''] }, 'Novo encontro');
 
   P.abas.encontros = { iniciar() {
-    P.ouvir('encontros', l => { todos = l.filter(x => x.datas?.length); pinta(); P.encontros = todos; });
+    P.ouvir('encontros', l => { todos = l.filter(x => x.datas?.length); P.encontros = todos; pinta(); P.pintaInscritos?.(); });
     $('#enc-filtros').onclick = v => { const b = v.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pinta(); } };
     $('#enc-novo').onclick = () => abre({}, 'Novo encontro');
     $('#enc-lista').onclick = async v => {
       const li = v.target.closest('.enc'), b = v.target.closest('button'); if (!li || !b) return; const x = todos.find(t => t.id === li.dataset.id);
       if (b.dataset.v) return P.tenta(() => Banco.salvar('encontros', x.id, { vagas: Math.max(0, x.vagas + +b.dataset.v) }));
       const a = b.dataset.a;
-      if (a === 'editar') abre(x, 'Editar encontro'); if (a === 'custos') P.custosDo(x);
+      if (a === 'inscritos') P.abreInscritos(x.id); if (a === 'editar') abre(x, 'Editar encontro'); if (a === 'custos') P.custosDo(x);
       if (a === 'duplicar') { const { id, criado, ...r } = x; abre({ ...r, datas: [''], status: 'rascunho' }, 'Novo encontro, a partir de uma cópia'); sujo = true; }
       if (a === 'publicar') { if (!x.foto || !x.chamada) { abre({ ...x, status: 'publicado' }, 'Editar encontro'); $('#enc-erros').textContent = 'Falta a foto ou a frase de apresentação para publicar.'; return; } P.tenta(() => Banco.salvar('encontros', x.id, { status: 'publicado' }), passou(x) ? 'Publicado, mas a data já passou: ele fica em Realizados.' : 'Encontro publicado no site.'); }
       if (a === 'arquivar') P.tenta(() => Banco.salvar('encontros', x.id, { status: 'arquivado' }), 'Encontro arquivado. Ele saiu do site.');
-      if (a === 'excluir' && await P.confirma('Excluir este encontro?', `"${x.titulo}" será apagado de vez.`)) P.tenta(() => Banco.apagar('encontros', x.id), 'Encontro excluído.');
+      if (a === 'excluir' && await P.confirma('Excluir este encontro?', `"${x.titulo}" será apagado de vez${P.inscritos.de(x.id).ids.length ? ', junto com os dados de quem se inscreveu' : ''}.`)) P.tenta(() => Banco.lote([...P.inscritos.de(x.id).ids.map(id => ({ col: 'inscricoes', id, apagar: true })), { col: 'encontros', id: x.id, apagar: true }]), 'Encontro excluído.');
     };
     const F = f();
     F.addEventListener('input', v => { sujo = true; const t = v.target; if (t.dataset.data) e.datas[t.dataset.data] = t.value; if (t.dataset.o) e.opcoes[t.dataset.o][t.dataset.k] = t.dataset.k === 'nome' ? t.value.trim() : t.dataset.k === 'pessoas' ? Math.round(+t.value) : parseFloat(t.value.replace(/[R$\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0; if (t.name === 'controla') $('#f-vagas').hidden = !t.checked; });

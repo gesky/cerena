@@ -52,6 +52,8 @@
 
   /* ---------- nova ---------- */
   const nova = e => { const f = $('#cu-form').elements; $('#cu-form').reset(); f.encontro.innerHTML = '<option value="">Nenhum</option>' + [...(P.encontros || [])].sort((a, b) => b.datas[0].localeCompare(a.datas[0])).map(x => `<option value="${esc(x.id)}">${esc(x.titulo)}, ${P.curta(x.datas[0])}</option>`).join(''); const com = todas.filter(x => x.custos?.length); f.copia.innerHTML = '<option value="">Começar do zero</option>' + com.sort((a, b) => quando(b).localeCompare(quando(a))).map(x => `<option value="${esc(x.id)}">${esc(x.nome)} (${n(x.custos.length, 'item', 'itens')})</option>`).join(''); $('#cu-copia').hidden = !com.length; f.data.value = ''; if (e) { f.encontro.value = e.id; f.nome.value = e.titulo; f.data.value = e.datas[0]; } $('#cu-erro').textContent = ''; $('#cu-nova-j').showModal(); };
+  /* usado pelos Inscritos: salva o que estiver pendente antes de devolver a oficina do encontro */
+  P.contaDoEncontro = async id => { await grava(); return c && c.encontro === id ? JSON.parse(JSON.stringify(c)) : todas.find(i => i.encontro === id); };
   P.custosDo = e => { const x = todas.find(i => i.encontro === e.id); location.hash = 'custos'; setTimeout(async () => { if (!await fecha()) return; x ? abre(x) : nova(e); }, 60); };
 
   const planilha = () => { const cel = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }, num = v => simples(v).replace(/\./g, ''), dt = d => d ? d.split('-').reverse().join('/') : '', r = conta(c);

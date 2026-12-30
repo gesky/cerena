@@ -58,7 +58,7 @@
 
   /* ---------- login e abas ---------- */
   const telas = ['carregando', 'login', 'negado', 'app'], tela = n => telas.forEach(t => $('#tela-' + t).hidden = t !== n);
-  const aba = () => { const n = P.abas[location.hash.slice(1)] ? location.hash.slice(1) : 'agenda'; $$('.menu a').forEach(a => a.getAttribute('href') === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $$('.aba').forEach(s => s.hidden = s.id !== 'aba-' + n); document.body.dataset.aba = n; scrollTo(0, 0); P.abas[n].aoAbrir?.(); };
+  const aba = () => { const h = location.hash.slice(1), n = P.abas[h] && $('#aba-' + h) ? h : 'agenda'; $$('.menu a').forEach(a => a.getAttribute('href') === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $$('.aba').forEach(s => s.hidden = s.id !== 'aba-' + n); document.body.dataset.aba = n; scrollTo(0, 0); P.abas[n].aoAbrir?.(); };
   let ligou = false;
   P.ouvir = (col, f) => Banco.ouvir(col, f, e => P.aviso(e.message, true));
 

@@ -37,6 +37,27 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/formularios/$(request.resource.data.form)).data.status == 'publicado';
     }
 
+    // Inscrições: a reserva do site entra como pendente, só a Amanda lê e confirma
+    match /inscricoes/{id} {
+      allow create: if id.matches('^CER[A-Z0-9]{5}$')
+        && request.resource.data.keys().hasAll(['encontro', 'opcao', 'pessoas', 'valor', 'nome', 'dupla', 'fone', 'aceite', 'status', 'origem', 'criado'])
+        && request.resource.data.keys().hasOnly(['encontro', 'opcao', 'pessoas', 'valor', 'nome', 'dupla', 'fone', 'aceite', 'status', 'origem', 'criado', 'substitui'])
+        && request.resource.data.encontro is string
+        && request.resource.data.encontro.matches('^[A-Za-z0-9-]{1,80}$')
+        && request.resource.data.opcao is string && request.resource.data.opcao.size() <= 80
+        && request.resource.data.pessoas is int && request.resource.data.pessoas >= 1 && request.resource.data.pessoas <= 20
+        && request.resource.data.valor is int && request.resource.data.valor >= 0 && request.resource.data.valor <= 10000000
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
+        && request.resource.data.dupla is string && request.resource.data.dupla.size() <= 200
+        && request.resource.data.fone is string && request.resource.data.fone.size() >= 10 && request.resource.data.fone.size() <= 20
+        && request.resource.data.get('substitui', 'CERAAAAA').matches('^CER[A-Z0-9]{5}$')
+        && request.resource.data.aceite == true
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.origem == 'site'
+        && request.resource.data.criado == request.time
+        && get(/databases/$(database)/documents/encontros/$(request.resource.data.encontro)).data.status == 'publicado';
+    }
+
     // O quadro de afazeres não aparece aqui: só a Amanda vê.
   }
 }

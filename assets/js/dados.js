@@ -13,7 +13,7 @@ window.CERENA = {
   },
   // Dados exigidos por lei em site que vende (Decreto 7.962/2013).
   // Enquanto vazios, aparecem destacados em rosa nas páginas de política.
-  empresa: { razao: '', documento: 'CPF 431.630.858-06', endereco: '', email: '', atualizado: '28 de dezembro de 2026' },
+  empresa: { razao: '', documento: 'CPF 431.630.858-06', endereco: '', email: '', atualizado: '30 de dezembro de 2026' },
 
   // ENCONTROS: o primeiro com data futura vira o destaque da home.
   // Sai do ar sozinho quando começa. Sem nenhum, aparece o aviso "próximo em breve".

@@ -54,6 +54,13 @@
       try { await pede(':commit', { writes: [{ update: { name: `projects/${F.projectId}/databases/(default)/documents/respostas/${id}`, fields: { form: { stringValue: form }, dados: { stringValue: t }, lida: { booleanValue: false } } }, updateTransforms: [{ fieldPath: 'enviado', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }); }
       catch (e) { if (e.message !== 'HTTP 409') throw e; }
     },
+    /* reserva: entra como pendente e só a Amanda lê. O código da reserva é o id, então repetir não duplica */
+    async inscrever(id, d) {
+      if (!ligado) { const l = local('inscricoes') || {}; l[id] ||= { ...d, criado: Date.now() }; localStorage.setItem('cerena-teste:inscricoes', JSON.stringify(l)); return; }
+      const t = v => typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v };
+      try { await pede(':commit', { writes: [{ update: { name: `projects/${F.projectId}/databases/(default)/documents/inscricoes/${id}`, fields: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, t(v)])) }, updateTransforms: [{ fieldPath: 'criado', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] }); }
+      catch (e) { if (e.message !== 'HTTP 409') throw e; }
+    },
     async carrossel() { const l = await colecao('carrossel'); return l && l.length ? porOrdem(l).map(x => x.foto).filter(Boolean) : null; }
   };
 })();

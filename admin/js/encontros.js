@@ -18,7 +18,7 @@
         <p>${esc(lista(x.datas.map(P.curta)))}, ${esc(x.inicio)} às ${esc(x.fim)}<br>${esc(x.local)}</p><p>${esc(x.opcoes.map(o => `${o.nome} ${P.real(o.preco)}`).join(', '))}</p></div>
       ${filtro === 'proximos' ? `<div class="enc-vagas">${v ? `<span>Vagas restantes</span><div><button type="button" data-v="-1" aria-label="Menos uma vaga" ${x.vagas <= 0 ? 'disabled' : ''}>−</button><strong>${x.vagas <= 0 ? 'Esgotado' : x.vagas}</strong><button type="button" data-v="1" aria-label="Mais uma vaga">+</button></div>` : '<span>Vagas sem controle</span>'}</div>` : ''}
       <div class="enc-acoes"><button type="button" class="bt" data-a="editar">Editar</button>${filtro === 'proximos' ? `<a class="bt leve" href="../encontro.html?e=${encodeURIComponent(x.id)}" target="_blank">Ver no site</a>` : ''}
-        ${filtro === 'rascunhos' || filtro === 'arquivados' ? '<button type="button" class="bt leve" data-a="publicar">Publicar</button>' : ''}<button type="button" class="bt leve" data-a="duplicar">Duplicar</button>${filtro !== 'arquivados' ? '<button type="button" class="bt leve" data-a="arquivar">Arquivar</button>' : '<button type="button" class="bt perigo" data-a="excluir">Excluir</button>'}</div></li>`;
+        ${filtro === 'rascunhos' || filtro === 'arquivados' ? '<button type="button" class="bt leve" data-a="publicar">Publicar</button>' : ''}<button type="button" class="bt leve" data-a="duplicar">Duplicar</button>${filtro === 'proximos' || filtro === 'realizados' ? '<button type="button" class="bt leve" data-a="custos">Custos</button>' : ''}${filtro !== 'arquivados' ? '<button type="button" class="bt leve" data-a="arquivar">Arquivar</button>' : '<button type="button" class="bt perigo" data-a="excluir">Excluir</button>'}</div></li>`;
     }).join('') || `<li class="vazio">${VAZIO[filtro]}</li>`;
   };
   const novo = () => ({ titulo: '', chamada: '', datas: [''], inicio: '14:00', fim: '17:00', local: '', endereco: 'Botucatu, SP', opcoes: [{ nome: 'Individual', pessoas: 1, preco: 0 }], vagas: null, foto: '', foto2: '', foto3: '', descricao: [], inclui: ['Todos os materiais necessários'], importante: '', status: 'rascunho' });
@@ -47,7 +47,7 @@
       const li = v.target.closest('.enc'), b = v.target.closest('button'); if (!li || !b) return; const x = todos.find(t => t.id === li.dataset.id);
       if (b.dataset.v) return P.tenta(() => Banco.salvar('encontros', x.id, { vagas: Math.max(0, x.vagas + +b.dataset.v) }));
       const a = b.dataset.a;
-      if (a === 'editar') abre(x, 'Editar encontro');
+      if (a === 'editar') abre(x, 'Editar encontro'); if (a === 'custos') P.custosDo(x);
       if (a === 'duplicar') { const { id, criado, ...r } = x; abre({ ...r, datas: [''], status: 'rascunho' }, 'Novo encontro, a partir de uma cópia'); sujo = true; }
       if (a === 'publicar') { if (!x.foto || !x.chamada) { abre({ ...x, status: 'publicado' }, 'Editar encontro'); $('#enc-erros').textContent = 'Falta a foto ou a frase de apresentação para publicar.'; return; } P.tenta(() => Banco.salvar('encontros', x.id, { status: 'publicado' }), passou(x) ? 'Publicado, mas a data já passou: ele fica em Realizados.' : 'Encontro publicado no site.'); }
       if (a === 'arquivar') P.tenta(() => Banco.salvar('encontros', x.id, { status: 'arquivado' }), 'Encontro arquivado. Ele saiu do site.');

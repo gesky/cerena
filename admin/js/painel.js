@@ -72,6 +72,7 @@
     });
     $('#form-login').onsubmit = async e => { e.preventDefault(); const b = $('#entrar'), m = $('#erro-login'); m.textContent = ''; b.disabled = true; try { await Banco.entrar($('#email').value.trim(), $('#senha').value); } catch (x) { m.textContent = x.message; } b.disabled = false; };
     $('#esqueci').onclick = async () => { const m = $('#erro-login'), v = $('#email').value.trim(); if (!v) { m.textContent = 'Escreva seu e-mail acima e toque de novo.'; $('#email').focus(); return; } try { await Banco.trocarSenha(v); m.textContent = 'Se o e-mail estiver certo, o link para trocar a senha chega em instantes.'; } catch (x) { m.textContent = x.message; } };
+    $('#bt-mais').onclick = () => $('#mais-j').showModal(); $$('.mais-lista a').forEach(a => a.addEventListener('click', () => $('#mais-j').close()));
     $$('.sair').forEach(b => b.onclick = () => Banco.sair());
   });
 })();

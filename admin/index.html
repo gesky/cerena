@@ -30,11 +30,13 @@
     <a class="marca" href="../index.html" target="_blank" aria-label="Abrir o site"><img src="../assets/img/logo-cerena.webp" alt="Cerena Arte" width="480" height="173"></a>
     <nav class="menu" aria-label="Painel">
       <a href="#encontros"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Encontros</a>
-      <a href="#momentos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10" rx="2.5"/><rect x="16" y="3" width="5" height="10" rx="2"/><rect x="3" y="16" width="5" height="5" rx="2"/><rect x="11" y="16" width="10" height="5" rx="2"/></svg><span class="so-pc">Momentos</span><span class="so-cel">Fotos</span></a>
+      <a href="#momentos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10" rx="2.5"/><rect x="16" y="3" width="5" height="10" rx="2"/><rect x="3" y="16" width="5" height="5" rx="2"/><rect x="11" y="16" width="10" height="5" rx="2"/></svg>Momentos</a>
       <a href="#carrossel"><svg viewBox="0 0 24 24"><rect x="4" y="2.500" width="16" height="19" rx="2"/><rect x="7" y="5.500" width="10" height="9.500"/></svg>Carrossel</a>
       <a href="#quadro"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="2"/><rect x="10" y="3" width="5" height="12" rx="2"/><rect x="17" y="3" width="4" height="15" rx="1.800"/></svg>Quadro</a>
       <a href="#formularios"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>Formulários<b class="selo-novas" hidden></b></a>
+      <a href="#custos"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7.500h8M8 12h.01M12 12h.01M16 12h.01M8 16.500h.01M12 16.500h4"/></svg>Custos</a>
       <a href="#links"><svg viewBox="0 0 24 24"><path d="M9.500 14.500l5-5M11 6.500l1.500-1.500a4.600 4.600 0 0 1 6.500 6.500L17.500 13M13 17.500 11.500 19A4.600 4.600 0 0 1 5 12.500L6.500 11"/></svg>Links</a>
+      <button type="button" class="so-cel" id="bt-mais" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.600"/></svg>Mais</button>
     </nav>
     <div class="barra-pe"><a href="../index.html" target="_blank">Ver o site</a><button type="button" class="texto sair">Sair</button></div>
   </header>
@@ -54,6 +56,21 @@
       <div class="filtros" id="fm-vistas" role="group" aria-label="Mostrar"><button type="button" data-v="forms">Meus formulários</button><button type="button" data-v="resps">Respostas</button></div>
       <ul id="fm-forms"></ul>
       <div id="fm-resps" hidden><div class="re-barra"><select id="re-form" aria-label="Formulário"></select><input type="search" id="re-busca" placeholder="Buscar nas respostas" aria-label="Buscar nas respostas"><button type="button" class="bt leve" id="re-modo">Ver resumo</button><button type="button" class="bt leve" id="re-csv">Baixar planilha</button></div><ul id="re-lista"></ul><div id="re-resumo" hidden></div></div></section>
+
+    <section class="aba" id="aba-custos" hidden>
+      <div id="cu-todas"><div class="cab"><div><h1>Custos</h1><p>Quanto entrou, quanto saiu e quanto sobrou em cada oficina. Só você vê.</p></div><button class="bt" id="cu-nova" type="button">Nova oficina</button></div>
+        <div class="filtros" id="cu-anos" role="group" aria-label="Ano" hidden></div><div class="cu-res" id="cu-total" hidden></div><ul id="cu-lista"></ul></div>
+      <div id="cu-uma" hidden><div class="cu-topo"><button type="button" class="texto" id="cu-voltar">Voltar para todas</button><span id="cu-salvo" role="status"></span></div>
+        <input id="cu-nome" maxlength="80" aria-label="Nome da oficina" autocomplete="off"><div class="cu-dados"><label>Data<input type="date" id="cu-data"></label><label>Encontro do site<select id="cu-encontro"></select></label></div>
+        <div class="cu-res" id="cu-resumo"></div><dl id="cu-numeros"></dl><p id="cu-empate"></p>
+        <div class="cu-lados">
+          <section aria-labelledby="t-ent"><header><h2 id="t-ent">Entradas</h2><b id="cu-soma-e"></b></header><div class="cl entradas cl-cab" aria-hidden="true"><span>Participante</span><span>Data</span><span>Pessoas</span><span>Valor (R$)</span></div><ul id="cu-entradas"></ul>
+            <form class="cu-add" data-k="entradas" novalidate><h3>Adicionar entrada</h3><div class="atalhos" id="cu-atalhos" hidden></div><div class="cl entradas"><label>Participante<input name="nome" maxlength="100" autocomplete="off"></label><label>Data<input type="date" name="data"></label><label>Pessoas<input name="pessoas" value="1" inputmode="numeric" maxlength="2"></label><label>Valor (R$)<input name="valor" inputmode="decimal" maxlength="14" placeholder="180,00" autocomplete="off"></label></div><p class="erro" role="alert"></p><button class="bt" type="submit">Adicionar entrada</button></form></section>
+          <section aria-labelledby="t-cus"><header><h2 id="t-cus">Custos</h2><b id="cu-soma-c"></b></header><div class="cl custos cl-cab" aria-hidden="true"><span>Item</span><span>Data</span><span>Valor (R$)</span></div><ul id="cu-custos"></ul>
+            <form class="cu-add" data-k="custos" novalidate><h3>Adicionar custo</h3><div class="cl custos"><label>Item<input name="nome" maxlength="100" autocomplete="off"></label><label>Data<input type="date" name="data"></label><label>Valor (R$)<input name="valor" inputmode="decimal" maxlength="14" placeholder="85,90" autocomplete="off"></label></div><p class="erro" role="alert"></p><button class="bt" type="submit">Adicionar custo</button></form></section>
+        </div>
+        <label class="cu-notas">Anotações<textarea id="cu-notas" rows="5" maxlength="6000" placeholder="O que deu certo, o que faltou, fornecedores, ideias para a próxima"></textarea></label>
+        <div class="linha-bt"><button type="button" class="bt leve" id="cu-planilha">Baixar planilha</button><button type="button" class="bt perigo" id="cu-excluir">Excluir oficina</button></div></div></section>
 
     <section class="aba" id="aba-links" hidden><div class="cab"><div><h1>Página de links</h1><p>Toque em um cartão para editar e arraste para mudar a ordem. Cada mudança vai para o site na hora.</p></div><div class="linha-bt"><a class="bt leve" href="../links/index.html" target="_blank">Abrir a página</a><button class="bt" id="lk-novo" type="button">Novo cartão</button></div></div>
       <div class="lk-area"><div class="lk-tela" id="lk-tela"><img class="lk-logo" src="../assets/img/logo-cerena.webp" alt="" width="480" height="173"><p id="lk-frase-v"></p><ol id="lk-lista"></ol></div>
@@ -129,6 +146,8 @@
   <label class="liga"><input type="checkbox" name="visivel"><span>Mostrar na página</span></label><p class="erro" id="lk-erro" role="alert"></p>
   <div class="linha-bt" id="lk-extras"><button type="button" class="bt leve" id="lk-sobe">Subir</button><button type="button" class="bt leve" id="lk-desce">Descer</button><button type="button" class="bt perigo" id="lk-excluir">Excluir</button></div></div>
   <footer><button type="button" class="bt leve" data-fecha>Cancelar</button><button type="submit" class="bt" id="lk-salvar">Salvar cartão</button></footer></form></dialog>
+<dialog id="cu-nova-j" class="janela" aria-label="Nova oficina"><form id="cu-form" novalidate><header><h2>Nova oficina</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo"><label>Encontro do site (opcional)<select name="encontro"></select><small>Preenche nome e data e traz os valores das vagas como atalho.</small></label><label>Nome<input name="nome" maxlength="80" placeholder="Oficina de Natal" autocomplete="off"></label><label>Data (opcional)<input type="date" name="data"></label><label id="cu-copia">Lista de custos<select name="copia"></select><small>Traz os itens e valores de outra oficina, para você só ajustar.</small></label><p class="erro" id="cu-erro" role="alert"></p></div><footer><button type="button" class="bt leve" data-fecha>Cancelar</button><button type="submit" class="bt">Criar oficina</button></footer></form></dialog>
+<dialog id="mais-j" class="janela pequena" aria-label="Mais opções"><header><h2>Mais</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></header><div class="janela-corpo mais-lista"><a href="#momentos">Momentos da Cerena</a><a href="#carrossel">Fotos do porta polaroid</a><a href="#links">Página de links</a></div></dialog>
 <dialog id="confirma" class="janela pequena" aria-label="Confirmar"><div class="janela-corpo"><h2></h2><p></p></div><footer><button type="button" class="bt leve nao">Cancelar</button><button type="button" class="bt sim"></button></footer></dialog>
 <div id="aviso" class="aviso" role="status"></div>
 
@@ -146,5 +165,6 @@
 <script src="js/quadro.js"></script>
 <script src="js/formularios.js"></script>
 <script src="js/links.js"></script>
+<script src="js/custos.js"></script>
 </body>
 </html>

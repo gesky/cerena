@@ -33,6 +33,8 @@
   /* usado pela aba Formulários: resposta vira afazer */
   P.novoCartao = async (titulo, descricao) => { const l = listas[0]; if (!l) throw new Error('Crie uma lista no Quadro antes.'); await Banco.salvar('quadro_cartoes', null, { titulo, descricao, lista: l.id, ordem: fimDa(l.id), criado: Date.now(), etiquetas: [], checklist: [] }); return l.nome; };
 
+  P.abreCartao = id => { const c = cartoes.find(x => x.id === id); if (c) abre(c); };
+
   P.abas.quadro = { iniciar() {
     const q = $('#quadro');
     P.ouvir('quadro_ajustes', l => { etiquetas = l.find(x => x.id === 'etiquetas')?.itens || []; pinta(); });

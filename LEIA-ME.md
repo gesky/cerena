@@ -4,6 +4,10 @@ Abra `index.html` no navegador. Para publicar, suba a pasta inteira no GitHub Pa
 
 - **Painel da Amanda:** `admin/index.html` (publicado: `seusite/admin/`). Encontros, fotos do mosaico, carrossel, formulários e quadro de afazeres são mudados por lá. Para ligar o Firebase, siga o `GUIA-FIREBASE.md`
 - **Página de links (no lugar do Linktree):** `links/index.html` (publicado: `seusite/links/`). Cartões, cores e frase são editados na aba Links do painel
+- **Agenda:** primeira aba do painel. Guarda os compromissos na coleção `agenda`, só da Amanda, e mostra junto os encontros, os prazos do Quadro e os feriados nacionais
+- **Google:** `sitemap.xml`, `robots.txt`, dados do ateliê no `index.html` e de cada encontro no `assets/js/encontro.js`. Página de dúvidas em `ceramica-fria-botucatu.html`. Reserva, formulários, links, termos e privacidade ficam fora da busca de propósito
+- **Caixa:** aba do painel com o saldo da Cerena. Recebe sozinho o lucro (ou prejuízo) de cada oficina finalizada. Coleções `caixa` e `caixa_ajustes`, só da Amanda
+- **Custos:** aba do painel com entradas, custos e lucro de cada oficina. Fica na coleção `contas` do Firestore, que só a Amanda lê
 - **Calendário:** `encontros.html`, montado sozinho com os encontros publicados
 - **Formulários:** criados no painel, abrem em `formulario.html?f=nome-do-formulario`
 - **Pix, WhatsApp e dados da empresa:** `assets/js/dados.js`. Os encontros e fotos desse arquivo só valem até o primeiro login no painel, que copia tudo para o Firebase. Depois disso, mude pelo painel

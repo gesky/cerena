@@ -116,7 +116,7 @@ const limite=(v,m)=>Math.max(-m,Math.min(m,v));
 export function gode(){ const g=new THREE.Group(), e=175, N=([x,y])=>V((x-408)/e,-(y-315)/e);
   const c=new THREE.CatmullRomCurve3([[365,128],[415,150],[429,205],[442,256],[482,283],[540,278],[590,310],[606,370],[580,440],[520,485],[440,502],[350,485],[270,430],[222,350],[212,280],[235,205],[290,150]].map(a=>{const v=N(a);return new THREE.Vector3(v.x,v.y,0);}),true,'catmullrom');
   const sh=new THREE.Shape(c.getPoints(170).map(v=>V(v.x,v.y))), furo=new THREE.Path(); furo.absellipse(...N([387,307]).toArray(),.185,.225,0,Math.PI*2,true,-.2); sh.holes.push(furo);
-  const t=textura(640,640,(x,w,h)=>{x.fillStyle=COR.barro;x.fillRect(0,0,w,h);graos(x,w,h,700);for(let i=0;i<60;i++){x.fillStyle=`rgba(71,50,33,${.35+R()*.4})`;x.beginPath();x.ellipse(R()*w,R()*h,1.5+R()*4,1.5+R()*3,R()*3,0,7);x.fill();}});
+  const t=textura(64,64,(x,w,h)=>{x.fillStyle=COR.barro;x.fillRect(0,0,w,h);});
   g.add(placa(sh,.2,{mapa:t,traco:.03}));
   [[316,228,COR.vermelho],[300,331,COR.oliva],[356,417,COR.roxo],[451,441,COR.ouro],[528,381,COR.azul]].forEach(([x,y,cor])=>{const p=N([x,y]),b=peca(new THREE.SphereGeometry(.185,28,20),{cor,traco:.0001});b.scale.z=.42;b.position.set(p.x,p.y,.27);g.add(b);
     const l=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),new THREE.MeshBasicMaterial({color:'#fffdf7'}));l.position.set(p.x-.06,p.y+.065,.345);g.add(l);}); return g; }
@@ -129,22 +129,28 @@ export function pote(cor){ const g=new THREE.Group(); const t=textura(768,768,(x
   for(let i=0;i<30;i++){const a=(i+.5)/30*6.283,m=new THREE.Mesh(new THREE.BoxGeometry(.014,.27,.014),new THREE.MeshBasicMaterial({color:'#8d8375'}));m.position.set(Math.cos(a)*.512,.82,Math.sin(a)*.512);g.add(m);}
   return g; }
 
+/* esteca de madeira: uma ponta em espatula, outra em faca */
+export function esteca(){ const g=new THREE.Group(), B=[[-.02,1.98],[.13,1.86],[.24,1.55],[.25,1.2],[.17,.86],[.11,.6],[.13,.2],[.15,-.2],[.12,-.6],[.13,-.85],[.2,-1.1],[.2,-1.45],[.08,-1.8],[-.12,-2.02],[-.17,-1.9],[-.14,-1.4],[-.13,-1.05],[-.11,-.6],[-.15,-.2],[-.13,.2],[-.11,.6],[-.17,.86],[-.25,1.2],[-.25,1.55],[-.15,1.86],[-.02,1.98]].map(a=>V(...a));
+  const t=textura(256,1400,(x,w,h)=>{x.fillStyle='#d9a566';x.fillRect(0,0,w,h);for(let i=0;i<11;i++){x.strokeStyle=`rgba(71,50,33,${.16+R()*.24})`;x.lineWidth=2+R()*3;const a=R()*w,f=R()*6;x.beginPath();for(let y=0;y<=h;y+=20)x.lineTo(a+Math.sin(y/170+f)*12,y);x.stroke();}graos(x,w,h,500);});
+  const c=new THREE.SplineCurve(B); g.add(placa(new THREE.Shape(c.getPoints(200)),.09,{mapa:t,traco:.028})); return g; }
+
 export const OBJ = {
   autorais(){ const g=new THREE.Group(); const c=imaCamera(), e=imaEnvelope(), l=imaLivro();
     c.position.set(.62,.95,.1); c.rotation.z=-.16; e.position.set(-.12,-.85,.15); e.rotation.z=.16; l.position.set(-1.05,.95,-.1); l.rotation.z=.2; l.scale.setScalar(.95);
     g.add(c,e,l); g.scale.setScalar(.98); const o=new THREE.Group(); o.add(g); return o; },
   encomendas(){ const g=bandeja(); g.scale.setScalar(1.12); g.rotation.set(.78,.4,0,'XYZ'); g.position.y=.05; const o=new THREE.Group(); o.add(g); return o; },
   oficinas(){ const g=new THREE.Group();
-    const t=textura(512,512,(x,w,h)=>{x.fillStyle=COR.barro;x.fillRect(0,0,w,h);x.fillStyle=COR.rosa;x.fillRect(0,0,w,h*.46);pontilhado(x,w,h*.5,h*.78,COR.rosa,1100);graos(x,w,h,900);});
-    const p=peca(torno([[0,-.85],[.6,-.85],[.7,-.75],[.68,0],[.72,.7],[.64,.74],[.58,.6],[.58,-.6],[0,-.68]]),{mapa:t}); p.position.y=-.55; g.add(p);
+    const p=peca(torno([[0,-.85],[.6,-.85],[.7,-.75],[.68,0],[.72,.7],[.64,.74],[.58,.6],[.58,-.6],[0,-.68]]),{cor:COR.barro}); p.position.y=-.55; g.add(p);
     [[COR.azul,COR.rosa,.26,-.32,.12],[COR.rosa,COR.azul,-.3,.34,-.05],[COR.oliva,COR.palha,0,.04,-.3]].forEach(([c,pt,x,rz,z])=>{const b=pincel(pt,c);b.rotation.z=Math.PI+rz;b.scale.setScalar(.92);b.position.set(-Math.sin(rz)*2.45,1.85+Math.abs(x)*-.4,z*.6);g.add(b);});
-    const s=pote(COR.vermelho); s.scale.setScalar(.4); s.position.set(1.0,-1.17,.6); s.rotation.set(0,-.3,0); g.add(s); return g; },
+    [[COR.vermelho,.86,.52,-.3],[COR.ouro,1.38,.3,.2],['#2f6d9c',1.9,.5,-.15]].forEach(([c,x,z,r])=>{const s=pote(c);s.scale.setScalar(.4);s.position.set(x,-1.17,z);s.rotation.set(0,r,0);g.add(s);});
+    g.children.forEach(k=>k.position.x-=.58); const o=new THREE.Group(); o.add(g); return o; },
   clube(){ const g=new THREE.Group(), a=gode(); a.scale.setScalar(1.12); a.position.set(-.18,-.12,0); g.add(a);
     const b=pincel(COR.rosa,COR.azul), s=new THREE.Group(); b.scale.setScalar(.7); s.add(b); s.position.set(.42,.02,.42); s.rotation.set(0,0,-.5); g.add(s);
     const o=new THREE.Group(); g.rotation.set(-.3,.25,0); o.add(g); return o; },
   aulas(){ const g=new THREE.Group();
     const m=massa(); m.position.set(-.1,-.35,-.1); m.rotation.y=.12; g.add(m);
-    const s=pote(COR.azul); s.scale.setScalar(.46); s.position.set(-1.12,-.5,1.25); s.rotation.set(0,.3,0); g.add(s);
+    /* esteca deitada na frente da massa */
+    const s=esteca(); s.scale.setScalar(.44); s.position.set(-.62,-.74,1.3); s.rotation.set(-1.3,0,1.3); g.add(s);
     const rolo=peca(torno([[0,-1.5],[.12,-1.48],[.15,-1.3],[.1,-1.05],[.3,-1.02],[.34,-.9],[.34,.9],[.3,1.02],[.1,1.05],[.15,1.3],[.12,1.48],[0,1.5]],140,40),{cor:COR.palha}); rolo.scale.setScalar(.8); rolo.rotation.set(0,.32,Math.PI/2-.04); rolo.position.set(.28,.36,-.42); g.add(rolo);
     const o=new THREE.Group(); o.add(g); g.scale.setScalar(1.02); g.rotation.x=.3; return o; }
 };

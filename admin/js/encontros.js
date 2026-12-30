@@ -39,6 +39,9 @@
   const junta = () => { const F = f(), v = k => F.elements[k].value.trim(), l = k => v(k).split('\n').map(s => s.trim()).filter(Boolean); for (const k of ['titulo', 'chamada', 'inicio', 'fim', 'local', 'endereco', 'importante', 'status']) e[k] = v(k); e.descricao = l('descricao'); e.inclui = l('inclui'); e.vagas = F.elements.controla.checked ? Math.max(0, Math.round(+F.elements.vagas.value)) : null; e.datas = [...new Set(e.datas.filter(Boolean))].sort(); };
   const fecha = async () => { if (!sujo || await P.confirma('Sair sem salvar?', 'O que você mudou neste encontro vai se perder.', 'Sair sem salvar')) { sujo = false; $('#enc-janela').close(); } };
 
+  /* usados pela Agenda */
+  P.abreEncontro = id => { const x = todos.find(t => t.id === id); if (x) abre(x, 'Editar encontro'); }; P.novoEncontro = d => abre({ datas: [d || ''] }, 'Novo encontro');
+
   P.abas.encontros = { iniciar() {
     P.ouvir('encontros', l => { todos = l.filter(x => x.datas?.length); pinta(); P.encontros = todos; });
     $('#enc-filtros').onclick = v => { const b = v.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pinta(); } };

@@ -23,12 +23,23 @@
   const ro = new ResizeObserver(l => l.forEach(e => desenha(e.target))); $$('.in-quadro').forEach(q => ro.observe(q));
   if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
 
-  /* foto ampliada, com anterior e próxima dentro da categoria */
-  const V = $('#in-ver'); let c = 0, n = 1, de = null;
-  const mostra = () => { const i = IDEIAS[c]; $('#in-foto').innerHTML = `<img src="${src(i, n)}" alt="${i.nome}, ideia ${n}" width="433" height="403">`; $('#in-nome').textContent = i.nome; $('#in-conta').textContent = `${n} de ${i.fotos}`; }, anda = s => { n = (n - 1 + s + IDEIAS[c].fotos) % IDEIAS[c].fotos + 1; mostra(); };
-  $('#in-lista').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; c = +b.dataset.c; n = +b.dataset.n; de = b; mostra(); V.showModal(); document.documentElement.style.overflow = 'hidden'; window.CerenaMovimento?.lenis?.stop(); });
-  V.addEventListener('close', () => { document.documentElement.style.overflow = ''; window.CerenaMovimento?.lenis?.start(); de?.focus({ preventScroll: true }); });
-  $('#in-fecha').onclick = () => V.close(); $('#in-antes').onclick = () => anda(-1); $('#in-depois').onclick = () => anda(1); $('#in-foto').onclick = e => { if (!e.target.closest('img')) V.close(); };
+  /* foto ampliada: cresce a partir da miniatura, desliza entre as ideias e volta para o lugar ao fechar */
+  const V = $('#in-ver'), F = $('#in-foto'), calma = matchMedia('(prefers-reduced-motion: reduce)'); let c = 0, n = 1, saindo = false, mini = null;
+  const MOLA = 'cubic-bezier(.3,1.35,.5,1)', SUAVE = 'cubic-bezier(.4,0,.2,1)';
+  const anima = (el, q, o) => calma.matches || !el.animate ? null : el.animate(q, { fill: 'both', ...o });
+  const esconde = b => { if (mini) mini.style.visibility = ''; mini = b ? $('img', b) : null; if (mini) mini.style.visibility = 'hidden'; };
+  const atual = () => $(`.in-fotos button[data-c="${c}"][data-n="${n}"]`);
+  const mostra = () => { const i = IDEIAS[c]; F.innerHTML = `<img src="${src(i, n)}" alt="${i.nome}, ideia ${n}" width="433" height="403">`; $('#in-nome').textContent = i.nome; $('#in-conta').textContent = `${n} de ${i.fotos}`; esconde(atual()); return $('img', F); };
+  const daMini = (img, r) => { const g = img.getBoundingClientRect(); return `translate(${r.left + r.width / 2 - g.left - g.width / 2}px,${r.top + r.height / 2 - g.top - g.height / 2}px) scale(${r.width / g.width})`; };
+  const fundo = (ida, ms) => { const o = { duration: ms, easing: 'ease-out', direction: ida ? 'normal' : 'reverse' }; anima(V, [{ backgroundColor: '#2b1c1100' }, { backgroundColor: '#2b1c11f2' }], o); $$('header,footer', V).forEach(e => anima(e, [{ opacity: 0 }, { opacity: 1 }], o)); };
+  const anda = s => { if (saindo) return; n = (n - 1 + s + IDEIAS[c].fotos) % IDEIAS[c].fotos + 1; anima(mostra(), [{ transform: `translateX(${s * 70}px) rotate(${s * 3}deg) scale(.94)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: MOLA }); };
+  const fecha = () => { if (saindo || !V.open) return; const img = $('img', F), b = atual(), r = b.getBoundingClientRect(), naTela = r.bottom > 0 && r.top < innerHeight; if (calma.matches || !img.animate) return V.close();
+    saindo = true; const de = getComputedStyle(img).transform; img.getAnimations().forEach(x => x.cancel()); fundo(false, 280);
+    const fim = naTela ? { transform: daMini(img, r) } : { transform: 'scale(.85)', opacity: 0 }; anima(img, [{ transform: de }, fim], { duration: 300, easing: SUAVE }); setTimeout(() => V.open && V.close(), 300); };
+  $('#in-lista').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b || V.open) return; c = +b.dataset.c; n = +b.dataset.n; const r = $('img', b).getBoundingClientRect(), img = mostra(); V.showModal(); document.documentElement.style.overflow = 'hidden'; window.CerenaMovimento?.lenis?.stop(); fundo(true, 300); anima(img, [{ transform: daMini(img, r) + ' rotate(-4deg)' }, { transform: 'none' }], { duration: 520, easing: MOLA }); });
+  V.addEventListener('close', () => { V.getAnimations({ subtree: true }).forEach(x => x.cancel()); saindo = false; esconde(null); document.documentElement.style.overflow = ''; window.CerenaMovimento?.lenis?.start(); atual()?.focus({ preventScroll: true }); });
+  V.addEventListener('cancel', e => { e.preventDefault(); fecha(); });
+  $('#in-fecha').onclick = fecha; $('#in-antes').onclick = () => anda(-1); $('#in-depois').onclick = () => anda(1); F.onclick = e => { if (!e.target.closest('img')) fecha(); };
   V.addEventListener('keydown', e => { if (e.key === 'ArrowRight') anda(1); if (e.key === 'ArrowLeft') anda(-1); });
   let t = null; $('#in-foto').addEventListener('touchstart', e => t = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null, { passive: true }); $('#in-foto').addEventListener('touchend', e => { if (!t || (window.visualViewport?.scale || 1) > 1.05) return; const x = e.changedTouches[0].clientX - t[0], y = e.changedTouches[0].clientY - t[1]; t = null; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) anda(x < 0 ? 1 : -1); }, { passive: true });
 })();
